@@ -34,16 +34,18 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
 
   return (
     <PublicSite>
+      <div className="hero-stage">
       <section className="hero project-detail-hero">
         <Image className="hero-media" fill src={project.image} alt={project.alt} sizes="100vw" preload />
         <SiteHeader active="/projects" />
         <div className="shell hero-content">
           <Link className="project-back" href="/projects"><ArrowLeft size={17} /> Casos de éxito</Link>
           <p className="eyebrow">{project.sector}</p>
-          <h1>{project.name}</h1>
+          <h1 className="hero-title"><span className="title-line">{project.name}</span></h1>
           <p className="project-location"><MapPin size={19} aria-hidden="true" />{project.location}</p>
         </div>
       </section>
+      </div>
 
       <section className="band">
         <div className="shell">

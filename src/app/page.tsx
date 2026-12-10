@@ -27,12 +27,17 @@ export default function HomePage() {
   const featured = projects[0];
   return (
     <PublicSite>
+      <div className="hero-stage">
       <section className="hero home-hero">
         <HeroVideo />
         <SiteHeader active="/" />
         <div className="shell hero-content">
           <p className="eyebrow">Energía solar en Costa Rica</p>
-          <h1>Soluciones<br />energéticas<br /><em>reales.</em></h1>
+          <h1 className="hero-title">
+            <span className="title-line">Soluciones</span>
+            <span className="title-line">energéticas</span>
+            <em className="title-line">reales.</em>
+          </h1>
           <p>Diseñamos, instalamos y acompañamos proyectos de energía solar eficientes y adaptados a cada necesidad.</p>
           <div className="hero-actions">
             <StartProject className="button button-accent">Evaluar mi proyecto <ArrowRight size={19} /></StartProject>
@@ -40,6 +45,7 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+      </div>
 
       <section className="stats" aria-label="Bioenergy en cifras">
         <ScrollReveal className="shell stats-grid">

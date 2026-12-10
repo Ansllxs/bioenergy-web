@@ -15,6 +15,7 @@ export function SiteFooter() {
           <a href={contact.instagram} target="_blank" rel="noreferrer"><Camera size={22} /> @bioenergy.sol</a>
         </address>
       </div>
+      <p className="site-credit">Creado en 2017 Derechos Reservados 2026 diseñado por Angie Alpízar</p>
     </footer>
   );
 }

@@ -15,6 +15,7 @@ export const metadata: Metadata = {
 export default function ContactPage() {
   return (
     <PublicSite showAssistantLauncher={false}>
+      <div className="hero-stage">
       <section className={`hero ${styles.hero}`}>
         <HeroVideo
           src="/videos/projects/verduleria-don-joaquin-1.mp4"
@@ -23,7 +24,10 @@ export default function ContactPage() {
         <SiteHeader active="/contact" />
         <div className={`shell hero-content ${styles.content}`}>
           <p className="eyebrow">Energía solar en Costa Rica</p>
-          <h1>Hablemos de<br /><em>su proyecto.</em></h1>
+          <h1 className="hero-title">
+            <span className="title-line">Hablemos de</span>
+            <em className="title-line">su proyecto.</em>
+          </h1>
           <p>Soluciones solares integrales y adaptadas a las necesidades reales de cada espacio.</p>
           <div className="hero-actions">
             <a className="button button-paper" href={contact.whatsapp} target="_blank" rel="noreferrer">
@@ -35,6 +39,7 @@ export default function ContactPage() {
           </div>
         </div>
       </section>
+      </div>
     </PublicSite>
   );
 }
