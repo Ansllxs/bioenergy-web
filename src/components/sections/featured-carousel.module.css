@@ -9,8 +9,8 @@
   touch-action: pan-y;
 }
 
-.slide { position: absolute; inset: 0; overflow: hidden; opacity: 0; }
-.slide:first-child { opacity: 1; }
+.slide { position: absolute; inset: 0; overflow: hidden; }
+.slide:not(:first-child) { transform: translateX(100%); }
 
 .media { position: absolute; inset: 0; }
 .media img { object-fit: cover; }
@@ -81,6 +81,5 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .media { transform: none; }
   .pause { display: none; }
 }

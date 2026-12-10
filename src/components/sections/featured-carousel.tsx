@@ -17,7 +17,19 @@ export type FeaturedSlide = {
 };
 
 const INTERVAL = 3;
-const FADE = 0.6;
+const SLIDE = 0.8;
+
+function whenReady(slide: HTMLElement) {
+  const image = slide.querySelector("img");
+  if (!image) return Promise.resolve();
+  if (image.loading === "lazy") image.loading = "eager";
+  if (image.complete && image.naturalWidth > 0) return Promise.resolve();
+  return new Promise<void>((resolve) => {
+    const finish = () => resolve();
+    image.addEventListener("load", finish, { once: true });
+    image.addEventListener("error", finish, { once: true });
+  });
+}
 
 export function FeaturedCarousel({ projects }: { projects: FeaturedSlide[] }) {
   const root = useRef<HTMLDivElement>(null);
@@ -36,18 +48,23 @@ export function FeaturedCarousel({ projects }: { projects: FeaturedSlide[] }) {
     const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
     const holds = new Set<string>();
     const slides = () => [...element.querySelectorAll<HTMLElement>("[data-slide]")];
-    let clock: gsap.core.Timeline | null = null;
+    let clock: gsap.core.Tween | null = null;
     let transition: gsap.core.Timeline | null = null;
     let index = 0;
+    let sliding = false;
     reducedRef.current = preference.matches;
     if (preference.matches) holds.add("reduced");
 
-    function mediaOf(slide: HTMLElement | undefined) {
-      return slide?.querySelector<HTMLElement>("[data-slide-media]") ?? null;
-    }
+    gsap.set(slides(), { xPercent: (itemIndex) => (itemIndex === 0 ? 0 : 100), opacity: 1, overwrite: "auto" });
 
     function blocked() {
       return holds.size > 0;
+    }
+
+    function park(currentIndex: number) {
+      slides().forEach((slide, slideIndex) => {
+        gsap.set(slide, { xPercent: slideIndex === currentIndex ? 0 : 100, opacity: 1 });
+      });
     }
 
     function sync() {
@@ -62,21 +79,22 @@ export function FeaturedCarousel({ projects }: { projects: FeaturedSlide[] }) {
         transition?.pause();
         return;
       }
-      if (transition && transition.progress() < 1) {
-        transition.resume();
+      if (sliding) {
+        transition?.resume();
         return;
       }
       if (clock && clock.progress() < 1) {
         clock.resume();
         return;
       }
+      const upcoming = slides()[(index + 1) % slides().length];
+      if (upcoming) void whenReady(upcoming);
       clock?.kill();
-      const image = mediaOf(slides()[index]);
-      clock = gsap.timeline({ onComplete: () => showRef.current() });
-      if (image) clock.to(image, { scale: 1.06, duration: INTERVAL, ease: "none" });
+      clock = gsap.delayedCall(INTERVAL, () => showRef.current());
     }
 
     function show() {
+      if (sliding || preference.matches) return;
       const items = slides();
       const from = index;
       const to = (from + 1) % items.length;
@@ -84,33 +102,28 @@ export function FeaturedCarousel({ projects }: { projects: FeaturedSlide[] }) {
       const next = items[to];
       if (!current || !next || to === from) return;
 
-      index = to;
-      setActive(to);
-      transition?.kill();
+      sliding = true;
       clock?.kill();
       clock = null;
-      const currentImage = mediaOf(current);
-      const nextImage = mediaOf(next);
-      gsap.killTweensOf([current, next, currentImage, nextImage].filter(Boolean));
-
-      if (preference.matches) {
-        gsap.set(items, { autoAlpha: 0 });
-        gsap.set(next, { autoAlpha: 1 });
-        return;
-      }
-
-      gsap.set(next, { autoAlpha: 1, zIndex: 2, opacity: 0 });
-      gsap.set(current, { zIndex: 1 });
-      if (nextImage) gsap.set(nextImage, { scale: 1 });
-      transition = gsap.timeline({
-        onComplete: () => {
-          gsap.set(items, { autoAlpha: 0, zIndex: 0 });
-          gsap.set(next, { autoAlpha: 1, zIndex: 1 });
-          sync();
-        },
+      transition?.kill();
+      gsap.killTweensOf([current, next]);
+      void whenReady(next).then(() => {
+        if (!element.isConnected || !sliding) return;
+        gsap.set(current, { xPercent: 0, opacity: 1 });
+        gsap.set(next, { xPercent: 100, opacity: 1 });
+        transition = gsap.timeline({
+          onComplete: () => {
+            index = to;
+            setActive(to);
+            park(to);
+            sliding = false;
+            transition = null;
+            sync();
+          },
+        });
+        transition.to(current, { xPercent: -100, duration: SLIDE, ease: "power3.inOut" }, 0);
+        transition.to(next, { xPercent: 0, duration: SLIDE, ease: "power3.inOut" }, 0);
       });
-      transition.to(next, { opacity: 1, duration: FADE, ease: "power1.inOut" }, 0);
-      transition.to(current, { opacity: 0, duration: FADE, ease: "power1.inOut" }, 0);
     }
 
     function hold(reason: string, on: boolean) {
@@ -129,6 +142,12 @@ export function FeaturedCarousel({ projects }: { projects: FeaturedSlide[] }) {
     function onPreference() {
       reducedRef.current = preference.matches;
       setMotionOff(preference.matches);
+      if (preference.matches) {
+        sliding = false;
+        transition?.kill();
+        transition = null;
+        park(index);
+      }
       hold("reduced", preference.matches);
     }
 
@@ -148,6 +167,7 @@ export function FeaturedCarousel({ projects }: { projects: FeaturedSlide[] }) {
       observer.disconnect();
       preference.removeEventListener("change", onPreference);
       document.removeEventListener("visibilitychange", onVisibility);
+      sliding = false;
       transition?.kill();
       clock?.kill();
       showRef.current = () => {};
@@ -162,6 +182,8 @@ export function FeaturedCarousel({ projects }: { projects: FeaturedSlide[] }) {
     setManual(next);
     holdRef.current("manual", next);
   }
+
+  const upcoming = (active + 1) % projects.length;
 
   return (
     <div
@@ -189,7 +211,7 @@ export function FeaturedCarousel({ projects }: { projects: FeaturedSlide[] }) {
               aria-label={project.name}
             >
               <div className={styles.media} data-slide-media>
-                <Image src={project.image} alt={project.alt} fill sizes="(max-width: 760px) 100vw, 62vw" priority={index === 0} />
+                <Image src={project.image} alt={project.alt} fill sizes="(max-width: 760px) 100vw, 62vw" priority={index === active || index === upcoming} />
               </div>
               <div className={styles.copy} data-slide-copy>
                 <h3>{project.name}</h3>
