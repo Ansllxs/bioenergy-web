@@ -1,7 +1,8 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { ArrowRight, Sparkles, X } from "lucide-react";
+import { ArrowRight, X } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { allowActions, resolveAction, type AssistantActionId } from "@/components/assistant/actions";
 import { localTurn, respond, type LocalIntent } from "@/components/assistant/response-provider";
@@ -304,7 +305,7 @@ export function ProjectAssistant({ showLauncher = true }: { showLauncher?: boole
     <div className="assistant">
       {showLauncher && pathname !== "/contact" && (
         <button ref={launcher} className="assistant-trigger" type="button" aria-haspopup="dialog" onClick={() => show("welcome")}>
-          <Sparkles size={19} /> <span>{t("launcher")}</span>
+          <Image className="assistant-mark" src="/logos/bioenergy-isotipo.png" alt="" width={50} height={103} /> <span>{t("launcher")}</span>
         </button>
       )}
       <dialog
@@ -322,7 +323,7 @@ export function ProjectAssistant({ showLauncher = true }: { showLauncher?: boole
         }}
       >
         <div className="assistant-heading">
-          <span id={titleId}><Sparkles size={18} /> {t("launcher")}</span>
+          <span id={titleId}><Image className="assistant-mark" src="/logos/bioenergy-isotipo.png" alt="" width={50} height={103} /> {t("launcher")}</span>
           <div className="assistant-heading-actions">
             {mode !== "welcome" && <button type="button" onClick={() => setMode("welcome")}>{t("menu")}</button>}
             <button type="button" aria-label={t("close")} onClick={requestClose}><X size={20} /></button>
@@ -356,7 +357,7 @@ export function ProjectAssistant({ showLauncher = true }: { showLauncher?: boole
               <div className="assistant-log">
                 {messages.map((message) => (
                   <article key={message.id} className="assistant-message" data-role={message.role}>
-                    {message.role === "assistant" && <small>{t("assistantName")}</small>}
+                    {message.role === "assistant" && <small><Image className="assistant-mark" src="/logos/bioenergy-isotipo.png" alt="" width={50} height={103} />{t("assistantName")}</small>}
                     <p>{message.text}</p>
                     {message.actions && message.actions.length > 0 && (
                       <div className="assistant-actions">{message.actions.map(renderAction)}</div>
