@@ -21,7 +21,9 @@ const messages = {
     language: "Idioma",
   },
   footer: {
-    credit: "Creado en 2017 Derechos Reservados 2026 diseñado por Angie Alpízar",
+    since: "Bioenergy · Desde 2017",
+    rights: "© 2026 Todos los derechos reservados.",
+    by: "Diseñado y desarrollado por",
   },
   sectors: {
     commercial: "Comercial",

@@ -125,9 +125,20 @@ em { color: var(--olive); font-style: normal; }
 .process-grid p { line-height: 1.45; color: #e4e2d7; font-size: .92rem; }
 
 .site-footer { background: var(--dark); color: var(--paper); border-top: 1px solid #f4f0e938; }
-.site-credit { margin: 0; padding: 11px 24px; background: #667447; color: #f7f4ea; text-align: center; font-family: Palatino, "Palatino Linotype", "Iowan Old Style", Georgia, serif; font-size: clamp(.72rem, 1.15vw, .84rem); font-weight: 500; font-style: italic; letter-spacing: .045em; line-height: 1.45; text-wrap: balance; }
+.site-credit { margin: 0; background: #667447; color: #f7f4ea; font-family: Arial, Helvetica, sans-serif; font-size: .82rem; font-weight: 450; font-style: normal; letter-spacing: .01em; line-height: 1.45; }
+.site-credit-row { display: flex; align-items: center; justify-content: space-between; gap: clamp(32px, 7vw, 120px); padding-block: 24px; }
+.site-credit p { display: grid; gap: 5px; margin: 0; }
+.site-credit-studio { justify-items: end; text-align: right; }
+.site-credit-studio span { font-size: .76rem; letter-spacing: .06em; }
+.site-credit-studio a { display: inline-flex; align-items: center; gap: 8px; color: inherit; font-family: ui-monospace, "SFMono-Regular", "Segoe UI Mono", Menlo, Consolas, monospace; font-size: .78rem; font-weight: 600; letter-spacing: .16em; line-height: 1; text-transform: uppercase; transition: color .25s ease, opacity .25s ease; }
+.site-credit-studio a svg { flex: 0 0 auto; }
+.site-credit-studio a:hover { color: #fff; opacity: .78; }
 @media (max-width: 900px) {
-  .site-credit { padding: 10px 20px 72px; }
+  .site-credit-row { align-items: start; padding-bottom: 88px; }
+}
+@media (max-width: 640px) {
+  .site-credit-row { flex-direction: column; gap: 18px; }
+  .site-credit-studio { justify-items: start; text-align: left; }
 }
 .footer-inner { display: flex; align-items: center; gap: clamp(44px, 8vw, 120px); padding-block: 78px; }
 .footer-inner img { width: clamp(155px, 20vw, 240px); height: auto; }
@@ -277,5 +288,5 @@ em { color: var(--olive); font-style: normal; }
 
 @media (prefers-reduced-motion: reduce) {
   .lang-menu, .lang-menu[data-state="closed"] { animation: none; }
-  .site-header, .site-header img, .nav-indicator, .site-header nav a, .lang-button, .lang-menu, .lang-menu button, .site-header .header-cta { transition: none; }
+  .site-header, .site-header img, .nav-indicator, .site-header nav a, .lang-button, .lang-menu, .lang-menu button, .site-header .header-cta, .site-credit-studio a { transition: none; }
 }
