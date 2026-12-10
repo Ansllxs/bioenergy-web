@@ -4,13 +4,8 @@
 }
 .content { padding-top: 155px; padding-bottom: 82px; }
 .content h1 { font-size: clamp(3.6rem, 7.4vw, 7.1rem); }
-.film { background: var(--dark); padding-block: clamp(42px, 7vw, 104px); }
-.frame { max-width: 1150px; }
-.frame > div { position: relative; overflow: hidden; aspect-ratio: 16 / 9; border-radius: 18px; }
-.frame video { display: block; width: 100%; height: 100%; object-fit: cover; }
 
 @media (max-width: 480px) {
   .content { padding-top: 160px; padding-bottom: 75px; }
   .content h1 { font-size: clamp(2.8rem, 11vw, 3.6rem); }
-  .frame > div { border-radius: 12px; }
 }

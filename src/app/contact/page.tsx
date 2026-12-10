@@ -3,10 +3,8 @@ import { ArrowRight, MessageCircle } from "lucide-react";
 import { StartProject } from "@/components/assistant/project-assistant";
 import { PublicSite } from "@/components/layout/public-site";
 import { SiteHeader } from "@/components/layout/site-header";
-import { ProjectVideo } from "@/components/projects/project-video";
 import { HeroVideo } from "@/components/sections/hero-video";
 import { contact } from "@/data/bioenergy";
-import "../projects/projects.css";
 import styles from "./contact.module.css";
 
 export const metadata: Metadata = {
@@ -35,15 +33,6 @@ export default function ContactPage() {
               Evaluar mi proyecto <ArrowRight size={17} aria-hidden="true" />
             </StartProject>
           </div>
-        </div>
-      </section>
-      <section className={styles.film} aria-label="Video de la instalación solar en Piñera Estekey">
-        <div className={`shell ${styles.frame}`}>
-          <ProjectVideo
-            src="/videos/projects/pinera-estekey-1.mp4"
-            poster="/images/projects/pinera-estekey-video-1.webp"
-            title="video de la instalación solar en Piñera Estekey"
-          />
         </div>
       </section>
     </PublicSite>
