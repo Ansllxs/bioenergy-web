@@ -41,6 +41,11 @@ export function FeaturedCarousel({ projects }: { projects: FeaturedSlide[] }) {
   const [active, setActive] = useState(0);
   const [manual, setManual] = useState(false);
   const [motionOff, setMotionOff] = useState(false);
+  const signature = projects.map((project) => `${project.slug}:${project.name}:${project.metrics.join("|")}`).join(";");
+
+  useEffect(() => {
+    setActive(0);
+  }, [signature]);
 
   useEffect(() => {
     const element = root.current;
@@ -56,23 +61,25 @@ export function FeaturedCarousel({ projects }: { projects: FeaturedSlide[] }) {
     reducedRef.current = preference.matches;
     if (preference.matches) holds.add("reduced");
 
-    gsap.set(slides(), { xPercent: (itemIndex) => (itemIndex === 0 ? 0 : 100), opacity: 1, overwrite: "auto" });
+    function release(items: HTMLElement[]) {
+      gsap.killTweensOf(items);
+      gsap.set(items, { clearProps: "transform" });
+    }
 
     function blocked() {
       return holds.size > 0;
-    }
-
-    function park(currentIndex: number) {
-      slides().forEach((slide, slideIndex) => {
-        gsap.set(slide, { xPercent: slideIndex === currentIndex ? 0 : 100, opacity: 1 });
-      });
     }
 
     function sync() {
       if (preference.matches) {
         clock?.kill();
         clock = null;
-        transition?.pause();
+        if (transition) {
+          transition.kill();
+          transition = null;
+          sliding = false;
+          release(slides());
+        }
         return;
       }
       if (blocked()) {
@@ -110,13 +117,15 @@ export function FeaturedCarousel({ projects }: { projects: FeaturedSlide[] }) {
       gsap.killTweensOf([current, next]);
       void whenReady(next).then(() => {
         if (!element.isConnected || !sliding) return;
-        gsap.set(current, { xPercent: 0, opacity: 1 });
-        gsap.set(next, { xPercent: 100, opacity: 1 });
+        gsap.set(current, { xPercent: 0 });
+        gsap.set(next, { xPercent: 100 });
         transition = gsap.timeline({
           onComplete: () => {
             index = to;
+            current.removeAttribute("data-current");
+            next.setAttribute("data-current", "true");
+            release([current, next]);
             setActive(to);
-            park(to);
             sliding = false;
             transition = null;
             sync();
@@ -147,7 +156,7 @@ export function FeaturedCarousel({ projects }: { projects: FeaturedSlide[] }) {
         sliding = false;
         transition?.kill();
         transition = null;
-        park(index);
+        release(slides());
       }
       hold("reduced", preference.matches);
     }
@@ -171,10 +180,11 @@ export function FeaturedCarousel({ projects }: { projects: FeaturedSlide[] }) {
       sliding = false;
       transition?.kill();
       clock?.kill();
+      release(slides());
       showRef.current = () => {};
       holdRef.current = () => {};
     };
-  }, [projects.length]);
+  }, [signature, projects.length]);
 
   function togglePlayback() {
     if (reducedRef.current) return;
@@ -184,7 +194,7 @@ export function FeaturedCarousel({ projects }: { projects: FeaturedSlide[] }) {
     holdRef.current("manual", next);
   }
 
-  const upcoming = (active + 1) % projects.length;
+  const upcoming = projects.length ? (active + 1) % projects.length : 0;
   const t = useTranslations("carousel");
 
   return (
@@ -205,9 +215,10 @@ export function FeaturedCarousel({ projects }: { projects: FeaturedSlide[] }) {
           const selected = index === active;
           return (
             <article
-              key={project.slug}
+              key={`${project.slug}-${project.name}`}
               className={styles.slide}
               data-slide
+              data-current={selected ? "true" : undefined}
               aria-hidden={selected ? undefined : true}
               inert={selected ? undefined : true}
               aria-label={project.name}

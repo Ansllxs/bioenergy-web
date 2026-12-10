@@ -163,7 +163,6 @@ export function HomeExperience({ children, className }: { children: ReactNode; c
         }
 
         const featured = element.querySelector("[data-home-featured]");
-        const frame = element.querySelector("[data-carousel-frame]");
         if (featured) {
           const intro = gsap.from(featured.querySelectorAll("[data-feature-copy] > *"), {
             x: -32,
@@ -173,16 +172,6 @@ export function HomeExperience({ children, className }: { children: ReactNode; c
             scrollTrigger: { trigger: featured, start: "top 76%", once: true },
           });
           cleanups.push(finishOnFocus(featured, intro));
-        }
-        if (frame) {
-          const reveal = gsap.fromTo(frame, { clipPath: "inset(14% 0% 0% 0% round 24px)" }, {
-            clipPath: "inset(0% 0% 0% 0% round 24px)",
-            duration: 1.2,
-            ease: "power3.inOut",
-            clearProps: "clipPath",
-            scrollTrigger: { trigger: frame, start: "top 84%", once: true },
-          });
-          cleanups.push(finishOnFocus(frame, reveal));
         }
 
         const process = element.querySelector("[data-home-process]");
