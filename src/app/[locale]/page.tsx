@@ -8,7 +8,7 @@ import { PublicSite } from "@/components/layout/public-site";
 import { SiteHeader } from "@/components/layout/site-header";
 import { FeaturedCarousel, type FeaturedSlide } from "@/components/sections/featured-carousel";
 import { HeroVideo } from "@/components/sections/hero-video";
-import { contact } from "@/data/bioenergy";
+import { whatsappHref } from "@/lib/whatsapp";
 import { localizedProjects, type SectorId } from "@/i18n/localize";
 import { Link } from "@/i18n/navigation";
 import { localeOf, localizedMetadata } from "@/i18n/seo";
@@ -73,7 +73,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           <p data-hero-copy>{t("intro")}</p>
           <div className="hero-actions">
             <StartProject className="button button-accent">{t("evaluate")} <ArrowRight size={19} /></StartProject>
-            <a className="button button-outline" href={contact.whatsapp} target="_blank" rel="noreferrer"><MessageCircle size={19} /> WhatsApp</a>
+            <a className="button button-outline" href={whatsappHref(locale)} target="_blank" rel="noreferrer"><MessageCircle size={19} /> WhatsApp</a>
           </div>
         </div>
       </section>
@@ -151,7 +151,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
             <p data-contact-item>{t("contactBody")}</p>
           </div>
           <div className={styles.contactActions} data-contact-actions>
-            <a className="button button-accent" href={contact.whatsapp} target="_blank" rel="noreferrer"><MessageCircle size={19} /> WhatsApp</a>
+            <a className="button button-accent" href={whatsappHref(locale)} target="_blank" rel="noreferrer"><MessageCircle size={19} /> WhatsApp</a>
             <StartProject className="button button-outline">{t("evaluate")} <ArrowRight size={19} /></StartProject>
           </div>
         </div>

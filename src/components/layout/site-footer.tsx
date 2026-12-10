@@ -1,10 +1,12 @@
 import Image from "next/image";
 import { Camera, Mail, MapPin, MessageCircle } from "lucide-react";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { contact } from "@/data/bioenergy";
 import { Link } from "@/i18n/navigation";
+import { whatsappHref } from "@/lib/whatsapp";
 
 export async function SiteFooter() {
+  const locale = await getLocale();
   const t = await getTranslations("nav");
   const footer = await getTranslations("footer");
   return (
@@ -12,7 +14,7 @@ export async function SiteFooter() {
       <div className="shell footer-inner">
         <Link href="/" aria-label={t("homeLabel")}><Image src="/logos/bioenergy.png" width={240} height={79} alt={t("logoAlt")} /></Link>
         <address>
-          <a href={contact.whatsapp} target="_blank" rel="noreferrer"><MessageCircle size={22} /> {contact.phone}</a>
+          <a href={whatsappHref(locale)} target="_blank" rel="noreferrer"><MessageCircle size={22} /> {contact.phone}</a>
           <a href={`mailto:${contact.email}`}><Mail size={22} /> {contact.email}</a>
           <span><MapPin size={22} /> {contact.location}</span>
           <a href={contact.instagram} target="_blank" rel="noreferrer"><Camera size={22} /> @bioenergy.sol</a>

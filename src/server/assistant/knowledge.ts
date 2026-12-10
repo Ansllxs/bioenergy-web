@@ -1,4 +1,5 @@
 import { contact, projects } from "@/data/bioenergy";
+import { whatsappHref } from "@/lib/whatsapp";
 import { englishProjects } from "@/i18n/project-copy";
 import en from "@/messages/en";
 import es from "@/messages/es";
@@ -59,7 +60,7 @@ export function assistantKnowledge() {
     "Sectors present in the catalog: residential, commercial, industrial, productive, health, institutional, and agroindustrial. The assistant evaluation form also offers agricultural as a visitor category.",
     lines("Approved contact channels", [
       ["Phone", contact.phone],
-      ["WhatsApp", contact.whatsapp],
+      ["WhatsApp", `${contact.phone}. Spanish site: ${whatsappHref("es")} English site: ${whatsappHref("en")}`],
       ["Instagram", contact.instagram],
       ["Location", contact.location],
     ]),

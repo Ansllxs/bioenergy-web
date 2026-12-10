@@ -1,4 +1,5 @@
-import { contact, projects } from "@/data/bioenergy";
+import { projects } from "@/data/bioenergy";
+import { whatsappHref } from "@/lib/whatsapp";
 
 export const assistantActionIds = [
   "VIEW_PROJECTS",
@@ -66,10 +67,10 @@ export function parseAssistantActions(value: unknown): AssistantAction[] {
 
 export type ResolvedAssistantAction =
   | { type: "internal"; href: "/projects" | "/about" | "/contact" | "/" | `/projects/${string}`; label: "viewProjects" | "viewProject" | "about" | "solutions" | "contact"; name?: string }
-  | { type: "external"; href: typeof contact.whatsapp; label: "whatsapp" }
+  | { type: "external"; href: string; label: "whatsapp" }
   | { type: "mode"; label: "evaluate" };
 
-export function resolveAction(action: AssistantAction): ResolvedAssistantAction | null {
+export function resolveAction(action: AssistantAction, locale: string): ResolvedAssistantAction | null {
   switch (action.id) {
     case "VIEW_PROJECTS":
       return { type: "internal", href: "/projects", label: "viewProjects" };
@@ -84,7 +85,7 @@ export function resolveAction(action: AssistantAction): ResolvedAssistantAction 
     case "CONTACT":
       return { type: "internal", href: "/contact", label: "contact" };
     case "WHATSAPP":
-      return { type: "external", href: contact.whatsapp, label: "whatsapp" };
+      return { type: "external", href: whatsappHref(locale), label: "whatsapp" };
     case "START_EVALUATION":
       return { type: "mode", label: "evaluate" };
     default:

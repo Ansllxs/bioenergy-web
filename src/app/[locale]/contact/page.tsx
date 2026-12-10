@@ -4,7 +4,7 @@ import { StartProject } from "@/components/assistant/project-assistant";
 import { PublicSite } from "@/components/layout/public-site";
 import { SiteHeader } from "@/components/layout/site-header";
 import { HeroVideo } from "@/components/sections/hero-video";
-import { contact } from "@/data/bioenergy";
+import { whatsappHref } from "@/lib/whatsapp";
 import { localeOf, localizedMetadata } from "@/i18n/seo";
 import { JsonLd, breadcrumbGraph } from "@/i18n/structured-data";
 import styles from "./contact.module.css";
@@ -41,7 +41,7 @@ export default async function ContactPage({ params }: { params: Promise<{ locale
           </h1>
           <p>{t("body")}</p>
           <div className="hero-actions">
-            <a className="button button-paper" href={contact.whatsapp} target="_blank" rel="noreferrer">
+            <a className="button button-paper" href={whatsappHref(locale)} target="_blank" rel="noreferrer">
               <MessageCircle size={19} aria-hidden="true" /> WhatsApp
             </a>
             <StartProject className="button button-outline">

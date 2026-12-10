@@ -6,7 +6,7 @@ import { ArrowRight, X } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { resolveAction, type AssistantAction } from "@/components/assistant/actions";
 import { AssistantRequestError, respond, type AssistantHistoryItem } from "@/components/assistant/response-provider";
-import { contact } from "@/data/bioenergy";
+import { whatsappHref } from "@/lib/whatsapp";
 import { Link, usePathname } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 
@@ -346,7 +346,7 @@ export function ProjectAssistant({ showLauncher = true }: { showLauncher?: boole
   }
 
   function renderAction(action: AssistantAction, index: number) {
-    const resolved = resolveAction(action);
+    const resolved = resolveAction(action, locale);
     if (!resolved) return null;
     const label = resolved.label === "viewProject"
       ? t("actions.viewProject", { name: resolved.type === "internal" ? resolved.name ?? "" : "" })
@@ -476,7 +476,7 @@ export function ProjectAssistant({ showLauncher = true }: { showLauncher?: boole
                 <div className="assistant-error" role="alert">
                   <p>{failureCopy(chatError)}</p>
                   {chatError !== "invalid" && (
-                    <a className="assistant-back" href={contact.whatsapp} target="_blank" rel="noopener noreferrer">{t("whatsappAlternative")}</a>
+                    <a className="assistant-back" href={whatsappHref(locale)} target="_blank" rel="noopener noreferrer">{t("whatsappAlternative")}</a>
                   )}
                   <button className="assistant-back" type="button" onClick={retry} disabled={pending}>{t("retry")}</button>
                 </div>
