@@ -23,6 +23,7 @@ export async function SiteFooter() {
           <p>
             <span>{footer("since")}</span>
             <span>{footer("rights")}</span>
+            <span><Link href="/privacy">{footer("privacy")}</Link></span>
           </p>
           <p className="site-credit-studio">
             <span>{footer("by")}</span>

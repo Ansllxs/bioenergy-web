@@ -6,6 +6,7 @@ import { ArrowRight, X } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { resolveAction, type AssistantAction } from "@/components/assistant/actions";
 import { AssistantRequestError, respond, type AssistantHistoryItem } from "@/components/assistant/response-provider";
+import { contact } from "@/data/bioenergy";
 import { Link, usePathname } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 
@@ -24,7 +25,7 @@ type BillId = (typeof billIds)[number];
 type ObjectiveId = (typeof objectiveIds)[number];
 type MethodId = (typeof methodIds)[number];
 type StepId = (typeof steps)[number] | "done";
-type Mode = "welcome" | "chat" | "evaluate";
+type Mode = "welcome" | "notice" | "chat" | "evaluate";
 
 type EvalAnswers = {
   property?: PropertyId;
@@ -46,7 +47,7 @@ type ChatMessage = {
   actions?: AssistantAction[];
 };
 
-type ChatFailure = "rate_limit" | "unavailable";
+type ChatFailure = "rate_limit" | "unavailable" | "invalid";
 
 function localeOf(value: string): Locale {
   return value === "en" ? "en" : "es";
@@ -73,6 +74,8 @@ export function ProjectAssistant({ showLauncher = true }: { showLauncher?: boole
   const stepRef = useRef<StepId>("property");
   const titleId = useId();
   const [mode, setMode] = useState<Mode>("welcome");
+  const [aiAccepted, setAiAccepted] = useState(false);
+  const [noticeChecked, setNoticeChecked] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [draft, setDraft] = useState("");
   const [pending, setPending] = useState(false);
@@ -160,7 +163,7 @@ export function ProjectAssistant({ showLauncher = true }: { showLauncher?: boole
 
   async function deliver(text: string, history: AssistantHistoryItem[], appendUser: boolean) {
     const clean = text.trim();
-    if (!clean || sending.current) return;
+    if (!clean || sending.current || !aiAccepted) return;
     sending.current = true;
     const id = ++requestId.current;
     lastRequest.current = { message: clean, history };
@@ -192,6 +195,22 @@ export function ProjectAssistant({ showLauncher = true }: { showLauncher?: boole
         setPending(false);
       }
     }
+  }
+
+  function openChat() {
+    setMode(aiAccepted ? "chat" : "notice");
+  }
+
+  function acceptNotice() {
+    if (!noticeChecked) return;
+    setAiAccepted(true);
+    setMode("chat");
+  }
+
+  function failureCopy(reason: ChatFailure) {
+    if (reason === "rate_limit") return t("rateLimit");
+    if (reason === "invalid") return t("invalid");
+    return t("unavailable");
   }
 
   function send(text: string) {
@@ -362,11 +381,27 @@ export function ProjectAssistant({ showLauncher = true }: { showLauncher?: boole
           <div className="assistant-body">
             <div className="assistant-welcome assistant-enter">
               <h2 data-assistant-focus tabIndex={-1}>{t("greeting")}</h2>
-              <p className="assistant-note">{t("privacy")}</p>
+              <p className="assistant-note">{t("privacy")} <Link href="/privacy" onClick={requestClose}>{t("noticePolicy")}</Link></p>
               <div className="assistant-options">
-                <button type="button" onClick={() => setMode("chat")}>{t("ask")}<ArrowRight size={17} /></button>
+                <button type="button" onClick={openChat}>{t("ask")}<ArrowRight size={17} /></button>
                 <button type="button" onClick={() => show("evaluate")}>{t("evaluate")}<ArrowRight size={17} /></button>
               </div>
+            </div>
+          </div>
+        )}
+        {mode === "notice" && (
+          <div className="assistant-body">
+            <div className="assistant-welcome assistant-enter">
+              <h2 data-assistant-focus tabIndex={-1}>{t("noticeTitle")}</h2>
+              <ul className="assistant-notice">
+                {(t.raw("noticePoints") as string[]).map((point) => <li key={point}>{point}</li>)}
+              </ul>
+              <p className="assistant-note"><Link href="/privacy" onClick={requestClose}>{t("noticePolicy")}</Link></p>
+              <label className="assistant-consent">
+                <input type="checkbox" checked={noticeChecked} onChange={(event) => setNoticeChecked(event.target.checked)} />
+                <span>{t("noticeAck")}</span>
+              </label>
+              <button className="button button-accent" type="button" disabled={!noticeChecked} onClick={acceptNotice}>{t("noticeContinue")}<ArrowRight size={17} /></button>
             </div>
           </div>
         )}
@@ -416,17 +451,21 @@ export function ProjectAssistant({ showLauncher = true }: { showLauncher?: boole
               <button className="button button-accent" type="submit" disabled={pending || !draft.trim()}>{t("send")}</button>
               {chatError && (
                 <div className="assistant-error" role="alert">
-                  <p>{t(chatError === "rate_limit" ? "rateLimit" : "unavailable")}</p>
+                  <p>{failureCopy(chatError)}</p>
+                  {chatError !== "invalid" && (
+                    <a className="assistant-back" href={contact.whatsapp} target="_blank" rel="noopener noreferrer">{t("whatsappAlternative")}</a>
+                  )}
                   <button className="assistant-back" type="button" onClick={retry} disabled={pending}>{t("retry")}</button>
                 </div>
               )}
-              <p className="assistant-note">{t("privacy")}</p>
+              <p className="assistant-note">{t("privacy")} <Link href="/privacy" onClick={requestClose}>{t("noticePolicy")}</Link></p>
               <button className="assistant-back" type="button" onClick={resetChat}>{t("newChat")}</button>
             </form>
           </>
         )}
         {mode === "evaluate" && (
           <div className="assistant-body">
+            {step !== "done" && <p className="assistant-note">{t("evaluationDemo")}</p>}
             {step !== "done" && stepIndex >= 0 && (
               <div className="assistant-progress-wrap">
                 <p className="eyebrow">{t("step", { current: stepIndex + 1, total: steps.length })}</p>

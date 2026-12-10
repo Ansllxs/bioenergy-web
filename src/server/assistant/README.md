@@ -20,6 +20,25 @@ The server prompt is built from the published company copy and the existing proj
 
 ## Limits
 
-Each server instance allows 8 requests per minute per client address. The counter is stored in process memory. That is enough for local development. It is not reliable in production: serverless instances do not share the counter, and a restart clears it. Production needs a shared limiter, such as the hosting provider's firewall or a shared store, before the route is exposed to public traffic.
+Each visitor may send 5 AI requests per minute and 30 per day, and only one request may be in progress. The published site also has site-wide caps. Empty `ASSISTANT_GLOBAL_MINUTE_LIMIT` and `ASSISTANT_GLOBAL_DAILY_LIMIT` mean 60 per minute and 1000 per day. A non-numeric or out-of-range value makes the route return HTTP 503 instead of calling Gemini.
 
-Requests time out after 12 seconds. Output is capped at 450 tokens. HTTP 429 from Gemini, a missing model, or a timeout returns a localized fallback. The client does not retry automatically and does not call another model.
+When the Upstash credentials and `ASSISTANT_RATE_LIMIT_SECRET` are present, development uses the same distributed limiter under the `bioenergy:assistant:development` prefix. That keeps local checks off the production counters. A local visitor is pseudonymized without reading client IP headers. Memory counters are used only when those settings are absent. Production never falls back to memory: a missing setting, a missing platform address, or a Redis error returns HTTP 503 before Gemini is called.
+
+Production uses Upstash Redis and `@upstash/ratelimit`. Counters are atomic, shared across serverless instances, and stored under expiring keys. The visitor key is an HMAC of the platform address in `x-vercel-forwarded-for`, using `ASSISTANT_RATE_LIMIT_SECRET`. Client-supplied forwarded IP headers are ignored. Redis does not store the raw address or the message text. Analytics and telemetry are disabled. If Redis, the secret, or the platform address is missing, or if Redis returns an error, the route returns HTTP 503 and does not call Gemini.
+
+Requests time out after 12 seconds. Output is capped at 450 tokens. The client does not retry automatically and does not call another model.
+
+Browser requests must come from `https://www.bioenergysol.com`, `https://bioenergysol.com`, or the current Vercel host. Local development also allows `localhost` and `127.0.0.1`.
+
+## Production on Vercel
+
+Set these server environment variables for Production, and for Preview if those deployments are reachable:
+
+- `GEMINI_API_KEY`
+- `GEMINI_MODEL=gemini-3.5-flash-lite`
+- `UPSTASH_REDIS_REST_URL`
+- `UPSTASH_REDIS_REST_TOKEN`
+- `ASSISTANT_RATE_LIMIT_SECRET` (a new long random string; do not reuse a value from chat or git)
+- `ASSISTANT_GLOBAL_MINUTE_LIMIT` and `ASSISTANT_GLOBAL_DAILY_LIMIT` only when the defaults should change
+
+Create the Upstash Redis database on its free tier. Do not enable Gemini billing or a paid model. Do not put the values in git. `.env.local` is ignored by the `.env*` rule; `.env.example` is the only env file that stays in the repository.

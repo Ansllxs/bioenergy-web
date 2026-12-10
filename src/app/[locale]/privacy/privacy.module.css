@@ -1,0 +1,5 @@
+.page { padding: 140px 0 96px; display: grid; gap: 16px; }
+.page h1 { max-width: 12ch; font-size: clamp(2.6rem, 5vw, 4.4rem); letter-spacing: -.045em; line-height: .98; font-weight: 600; }
+.page h2 { margin-top: 18px; font-size: 1.15rem; letter-spacing: -.02em; }
+.page p { max-width: 68ch; line-height: 1.6; }
+.page a { color: var(--olive); text-decoration: underline; text-underline-offset: .18em; }

@@ -12,7 +12,7 @@ export type AssistantTurn = {
 };
 
 export class AssistantRequestError extends Error {
-  constructor(readonly reason: "rate_limit" | "unavailable") {
+  constructor(readonly reason: "rate_limit" | "unavailable" | "invalid") {
     super(reason);
   }
 }
@@ -37,6 +37,7 @@ export async function respond(
   }
 
   if (response.status === 429) throw new AssistantRequestError("rate_limit");
+  if (response.status === 400 || response.status === 403 || response.status === 413) throw new AssistantRequestError("invalid");
   if (!response.ok) throw new AssistantRequestError("unavailable");
 
   let payload: unknown;

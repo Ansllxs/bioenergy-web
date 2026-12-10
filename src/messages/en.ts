@@ -7,6 +7,8 @@ const messages = {
     contactTitle: "Contact",
     contactDescription: "Contact Bioenergy on WhatsApp or start an evaluation of your solar project in Costa Rica.",
     projectsTitle: "Success stories",
+    privacyTitle: "Privacy notice",
+    privacyDescription: "How the Bioenergy website assistant handles messages, evaluation answers, and request limits.",
     projectsDescription: "Solar and storage projects completed by Bioenergy in Costa Rica.",
   },
   nav: {
@@ -24,6 +26,7 @@ const messages = {
     since: "Bioenergy · Since 2017",
     rights: "© 2026 All rights reserved.",
     by: "Designed and developed by",
+    privacy: "Privacy",
   },
   sectors: {
     commercial: "Commercial",
@@ -169,6 +172,58 @@ const messages = {
     body: "The address you requested is no longer available or was typed incorrectly.",
     home: "Back to home",
   },
+  privacyPage: {
+    kicker: "Privacy",
+    title: "Privacy notice",
+    intro: "This notice describes how the public Bioenergy website assistant works today. It does not add commitments beyond that implementation.",
+    sections: [
+      {
+        title: "AI assistant",
+        body: [
+          "Choosing to ask a question starts a conversation with an AI assistant. The assistant is not a Bioenergy engineer.",
+          "The website sends the message you submit, together with a short recent history from that same conversation, to Google Gemini so it can write a reply.",
+          "The configured model is Gemini 3.5 Flash-Lite. The server does not switch to another model after an error, does not enable billing, and does not turn on paid Google tools.",
+        ],
+        href: "https://ai.google.dev/gemini-api/terms",
+        hrefLabel: "Google Gemini API terms",
+      },
+      {
+        title: "Free-tier processing",
+        body: [
+          "The assistant uses Google Gemini without a paid plan. Under Google's current terms for unpaid Gemini API use, content submitted on that free tier may be used by Google to improve its services. Those terms belong to Google.",
+        ],
+      },
+      {
+        title: "What not to send",
+        body: [
+          "Do not submit personal, confidential, or sensitive information.",
+          "Replies are informational. They do not replace professional engineering advice, and they are not a quotation, a savings estimate, or an installation design.",
+        ],
+      },
+      {
+        title: "What stays in the browser",
+        body: [
+          "The conversation stays in the memory of the open page. Bioenergy does not write it to a database. Reloading or leaving the page clears it.",
+          "The server uses the message only to request a reply. It does not keep a copy of the conversation.",
+          "The project evaluation is separate from Gemini. Any answers you type, including a name or contact detail, stay in the browser. They are not emailed and they are not submitted to Bioenergy. The evaluation is a demonstration. The contact checkbox records your choice in that same temporary screen, and confirming it does not deliver the evaluation.",
+        ],
+      },
+      {
+        title: "Request limits",
+        body: [
+          "On the published site, request counters are stored in Upstash Redis. The identifier is a pseudonym of the visitor address supplied by the hosting platform, created with a server-side secret. The raw address and the message text are not stored. The keys expire.",
+          "If that shared limiter is unavailable, the assistant does not call Gemini.",
+          "A development copy keeps the same counters in temporary memory on that computer.",
+        ],
+      },
+      {
+        title: "Other contact",
+        body: [
+          "WhatsApp, the published phone number +506 6460-5411, and Instagram open those services and then follow their own practices. WhatsApp uses https://wa.me/50664605411. Instagram is https://www.instagram.com/bioenergy.sol/.",
+        ],
+      },
+    ],
+  },
   assistant: {
     launcher: "Bioenergy assistant",
     close: "Close assistant",
@@ -176,10 +231,24 @@ const messages = {
     greeting: "Hello. I am the Bioenergy virtual assistant. I am here to help you find the right energy solution. How can I help you today?",
     ask: "Ask a question",
     evaluate: "Evaluate my project",
-    privacy: "Do not share sensitive or personal information in this chat.",
-    unavailable: "The assistant could not be reached right now.",
-    rateLimit: "There are too many requests right now. Wait a moment and try again.",
+    privacy: "Do not share personal, confidential, or sensitive information in this chat.",
+    noticeTitle: "Before the AI conversation",
+    noticePoints: [
+      "You are talking with an AI assistant.",
+      "Your messages are processed with Google Gemini.",
+      "Messages submitted under the applicable free-tier terms may be used by Google to improve its services.",
+      "Do not submit personal, confidential, or sensitive information.",
+      "AI responses are informational and do not replace professional engineering advice.",
+    ],
+    noticeAck: "I understand and want to continue",
+    noticeContinue: "Continue",
+    noticePolicy: "Privacy notice",
+    unavailable: "The assistant is not available right now. You can write on WhatsApp.",
+    rateLimit: "There are too many requests right now. Wait a moment and try again, or write to Bioenergy on WhatsApp.",
+    invalid: "That message could not be sent. Keep it under 1000 characters and try again.",
+    whatsappAlternative: "Write on WhatsApp",
     retry: "Try again",
+    evaluationDemo: "This evaluation is a demonstration. Answers stay in this window only. They are not sent to Bioenergy or to Gemini, and they are not stored.",
     suggestLabel: "You can start with one of these questions.",
     suggestions: [
       "Where can I see completed projects?",

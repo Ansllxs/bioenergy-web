@@ -7,6 +7,8 @@ const messages = {
     contactTitle: "Contacto",
     contactDescription: "Contactá a Bioenergy por WhatsApp o iniciá una evaluación de tu proyecto solar en Costa Rica.",
     projectsTitle: "Casos de éxito",
+    privacyTitle: "Aviso de privacidad",
+    privacyDescription: "Cómo maneja el sitio de Bioenergy los mensajes del asistente, la evaluación y los límites de consulta.",
     projectsDescription: "Proyectos solares y de almacenamiento realizados por Bioenergy en Costa Rica.",
   },
   nav: {
@@ -24,6 +26,7 @@ const messages = {
     since: "Bioenergy · Desde 2017",
     rights: "© 2026 Todos los derechos reservados.",
     by: "Diseñado y desarrollado por",
+    privacy: "Privacidad",
   },
   sectors: {
     commercial: "Comercial",
@@ -169,6 +172,58 @@ const messages = {
     body: "La dirección que buscás ya no está disponible o se escribió incorrectamente.",
     home: "Volver al inicio",
   },
+  privacyPage: {
+    kicker: "Privacidad",
+    title: "Aviso de privacidad",
+    intro: "Este aviso describe cómo funciona hoy el asistente del sitio público de Bioenergy. No agrega compromisos distintos de esa implementación.",
+    sections: [
+      {
+        title: "Asistente de inteligencia artificial",
+        body: [
+          "Si elegís resolver una duda, conversás con un asistente de inteligencia artificial. No es un ingeniero de Bioenergy.",
+          "El sitio envía el mensaje que escribís, junto con un historial reciente de esa misma conversación, a Google Gemini para que redacte una respuesta.",
+          "El modelo configurado es Gemini 3.5 Flash-Lite. El servidor no cambia a otro modelo si hay un error, no activa facturación y no enciende herramientas de pago de Google.",
+        ],
+        href: "https://ai.google.dev/gemini-api/terms",
+        hrefLabel: "Condiciones de la API de Google Gemini",
+      },
+      {
+        title: "Nivel gratuito",
+        body: [
+          "El asistente usa Google Gemini sin un plan de pago. Según las condiciones actuales de Google para el uso no pago de la API de Gemini, el contenido enviado en ese nivel gratuito puede ser usado por Google para mejorar sus servicios. Esas condiciones son de Google.",
+        ],
+      },
+      {
+        title: "Qué no enviar",
+        body: [
+          "No envíes información personal, confidencial ni sensible.",
+          "Las respuestas son informativas. No reemplazan el criterio de un ingeniero y no son una cotización, un estimado de ahorro ni un diseño de instalación.",
+        ],
+      },
+      {
+        title: "Qué queda en el navegador",
+        body: [
+          "La conversación permanece en la memoria de la página abierta. Bioenergy no la escribe en una base de datos. Al recargar o salir de la página, se borra.",
+          "El servidor usa el mensaje solo para pedir una respuesta. No guarda una copia de la conversación.",
+          "La evaluación del proyecto está separada de Gemini. Las respuestas que escribís, incluido un nombre o un contacto, quedan en el navegador. No se envían por correo y no se presentan a Bioenergy. La evaluación es una demostración. La casilla de contacto registra tu elección en esa misma pantalla temporal, y confirmarla no entrega la evaluación.",
+        ],
+      },
+      {
+        title: "Límites de consulta",
+        body: [
+          "En el sitio publicado, los contadores de consultas se guardan en Upstash Redis. El identificador es un seudónimo de la dirección del visitante que entrega la plataforma de alojamiento, creado con un secreto del servidor. La dirección original y el texto del mensaje no se guardan. Las claves expiran.",
+          "Si ese límite compartido no está disponible, el asistente no consulta a Gemini.",
+          "Una copia de desarrollo mantiene los mismos contadores en la memoria temporal de esa computadora.",
+        ],
+      },
+      {
+        title: "Otros contactos",
+        body: [
+          "WhatsApp, el teléfono publicado +506 6460-5411 e Instagram abren esos servicios y siguen sus propias prácticas. WhatsApp usa https://wa.me/50664605411. Instagram es https://www.instagram.com/bioenergy.sol/.",
+        ],
+      },
+    ],
+  },
   assistant: {
     launcher: "Asistente Bioenergy",
     close: "Cerrar asistente",
@@ -176,10 +231,24 @@ const messages = {
     greeting: "¡Hola! Soy el asistente virtual de Bioenergy. Estoy aquí para ayudarte a encontrar la solución energética adecuada para vos. ¿Cómo puedo ayudarte hoy?",
     ask: "Resolver mis dudas",
     evaluate: "Evaluar mi proyecto",
-    privacy: "No compartas datos sensibles ni información personal en este chat.",
-    unavailable: "No pude consultar al asistente en este momento.",
-    rateLimit: "Hay demasiadas consultas en este momento. Esperá un momento e intentá de nuevo.",
+    privacy: "No envíes información personal, confidencial ni sensible en este chat.",
+    noticeTitle: "Antes de la conversación con IA",
+    noticePoints: [
+      "Estás conversando con un asistente de inteligencia artificial.",
+      "Tus mensajes se procesan con Google Gemini.",
+      "Los mensajes enviados bajo las condiciones del nivel gratuito pueden ser usados por Google para mejorar sus servicios.",
+      "No envíes información personal, confidencial ni sensible.",
+      "Las respuestas son informativas y no reemplazan el criterio de un ingeniero.",
+    ],
+    noticeAck: "Entiendo y quiero continuar",
+    noticeContinue: "Continuar",
+    noticePolicy: "Aviso de privacidad",
+    unavailable: "El asistente no está disponible en este momento. Podés escribir por WhatsApp.",
+    rateLimit: "Hay demasiadas consultas en este momento. Esperá un momento e intentá de nuevo, o escribinos por WhatsApp.",
+    invalid: "No pude enviar ese mensaje. Revisá que tenga menos de 1000 caracteres e intentá de nuevo.",
+    whatsappAlternative: "Escribir por WhatsApp",
     retry: "Reintentar",
+    evaluationDemo: "Esta evaluación es una demostración. Las respuestas quedan solo en esta ventana: no se envían a Bioenergy ni a Gemini, y no se guardan.",
     suggestLabel: "Podés empezar con una de estas preguntas.",
     suggestions: [
       "¿Dónde puedo ver los proyectos realizados?",

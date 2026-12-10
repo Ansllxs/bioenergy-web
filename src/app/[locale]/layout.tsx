@@ -5,6 +5,8 @@ import { ProjectAssistant } from "@/components/assistant/project-assistant";
 import { LocaleHtmlLang } from "@/components/layout/locale-html-lang";
 import { routing } from "@/i18n/routing";
 
+export const instant = false;
+
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
 }

@@ -3,7 +3,7 @@ import { projects } from "@/data/bioenergy";
 import { routing } from "@/i18n/routing";
 
 const site = "https://www.bioenergysol.com";
-const paths = ["/", "/projects", "/about", "/contact", ...projects.map(({ slug }) => `/projects/${slug}`)];
+const paths = ["/", "/projects", "/about", "/contact", "/privacy", ...projects.map(({ slug }) => `/projects/${slug}`)];
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return paths.flatMap((path) => {

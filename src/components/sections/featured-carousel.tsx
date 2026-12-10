@@ -42,10 +42,11 @@ export function FeaturedCarousel({ projects }: { projects: FeaturedSlide[] }) {
   const [manual, setManual] = useState(false);
   const [motionOff, setMotionOff] = useState(false);
   const signature = projects.map((project) => `${project.slug}:${project.name}:${project.metrics.join("|")}`).join(";");
-
-  useEffect(() => {
+  const [slideKey, setSlideKey] = useState(signature);
+  if (slideKey !== signature) {
+    setSlideKey(signature);
     setActive(0);
-  }, [signature]);
+  }
 
   useEffect(() => {
     const element = root.current;
@@ -116,7 +117,7 @@ export function FeaturedCarousel({ projects }: { projects: FeaturedSlide[] }) {
       transition?.kill();
       gsap.killTweensOf([current, next]);
       void whenReady(next).then(() => {
-        if (!element.isConnected || !sliding) return;
+        if (!element?.isConnected || !sliding) return;
         gsap.set(current, { xPercent: 0 });
         gsap.set(next, { xPercent: 100 });
         transition = gsap.timeline({

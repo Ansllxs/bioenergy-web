@@ -3,14 +3,13 @@ import { NextResponse } from "next/server";
 import { parseAssistantActions } from "@/components/assistant/actions";
 import type { Locale } from "@/i18n/routing";
 import { assistantKnowledge } from "@/server/assistant/knowledge";
+import { guardAssistantRequest } from "@/server/assistant/limits";
 
 const DEFAULT_MODEL = "gemini-3.5-flash-lite";
-const WINDOW_MS = 60_000;
-const REQUESTS_PER_WINDOW = 8;
 const TIMEOUT_MS = 12_000;
 const MAX_BODY = 12_000;
 
-const hits = new Map<string, number[]>();
+const APPROVED_ORIGINS = new Set(["https://www.bioenergysol.com", "https://bioenergysol.com"]);
 
 const responseSchema = {
   type: "object",
@@ -39,28 +38,6 @@ const responseSchema = {
 
 type HistoryItem = { role: "user" | "assistant"; text: string };
 
-function clientKey(request: Request) {
-  const forwarded = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
-  return forwarded || request.headers.get("x-real-ip")?.trim() || "local";
-}
-
-function withinLimit(key: string) {
-  const now = Date.now();
-  const recent = (hits.get(key) ?? []).filter((time) => now - time < WINDOW_MS);
-  if (recent.length >= REQUESTS_PER_WINDOW) {
-    hits.set(key, recent);
-    return false;
-  }
-  recent.push(now);
-  hits.set(key, recent);
-  if (hits.size > 400) {
-    for (const [entry, times] of hits) {
-      if (times.every((time) => now - time >= WINDOW_MS)) hits.delete(entry);
-    }
-  }
-  return true;
-}
-
 function cleanText(value: string, limit: number) {
   return value
     .replace(/<[^>]*>/g, "")
@@ -76,6 +53,7 @@ function readRequest(value: unknown): { locale: Locale; message: string; history
   const body = value as Record<string, unknown>;
   const locale = body.locale === "en" ? "en" : body.locale === "es" ? "es" : null;
   if (!locale || typeof body.message !== "string" || !Array.isArray(body.history) || body.history.length > 8) return null;
+  if (body.message.trim().length > 1000) return null;
   const message = cleanText(body.message, 1000);
   if (!message) return null;
   const history: HistoryItem[] = [];
@@ -85,6 +63,7 @@ function readRequest(value: unknown): { locale: Locale; message: string; history
     const role = "role" in item ? item.role : "";
     const text = "text" in item ? item.text : "";
     if ((role !== "user" && role !== "assistant") || typeof text !== "string") return null;
+    if (text.trim().length > 800) return null;
     const clean = cleanText(text, 800);
     if (!clean) continue;
     total += clean.length;
@@ -118,8 +97,28 @@ function instructions(locale: Locale) {
   ].join("\n\n");
 }
 
+function json(body: { error: string } | { text: string; actions: unknown }, status = 200) {
+  return NextResponse.json(body, { status, headers: { "Cache-Control": "no-store" } });
+}
+
 function unavailable() {
-  return NextResponse.json({ error: "unavailable" }, { status: 503 });
+  return json({ error: "unavailable" }, 503);
+}
+
+function originAllowed(request: Request) {
+  const origin = request.headers.get("origin");
+  const production = process.env.NODE_ENV === "production";
+  if (!origin) return !production;
+  if (APPROVED_ORIGINS.has(origin)) return true;
+  const hosts = [process.env.VERCEL_PROJECT_PRODUCTION_URL, process.env.VERCEL_URL];
+  if (hosts.some((host) => host && origin === `https://${host}`)) return true;
+  if (production) return false;
+  try {
+    const hostname = new URL(origin).hostname;
+    return hostname === "localhost" || hostname === "127.0.0.1";
+  } catch {
+    return false;
+  }
 }
 
 function logGeminiFailure(error: unknown, apiKey: string) {
@@ -140,8 +139,9 @@ function logGeminiFailure(error: unknown, apiKey: string) {
 }
 
 export async function POST(request: Request) {
-  if (!withinLimit(clientKey(request))) {
-    return NextResponse.json({ error: "rate_limit" }, { status: 429 });
+  if (!originAllowed(request)) {
+    console.error("[assistant] request rejected", { reason: "origin" });
+    return json({ error: "invalid" }, 403);
   }
 
   const apiKey = process.env.GEMINI_API_KEY?.trim();
@@ -151,17 +151,20 @@ export async function POST(request: Request) {
   try {
     raw = await request.text();
   } catch {
-    return NextResponse.json({ error: "invalid" }, { status: 400 });
+    return json({ error: "invalid" }, 400);
   }
-  if (raw.length > MAX_BODY) return NextResponse.json({ error: "invalid" }, { status: 413 });
+  if (raw.length > MAX_BODY) return json({ error: "invalid" }, 413);
 
   let input: ReturnType<typeof readRequest>;
   try {
     input = readRequest(JSON.parse(raw));
   } catch {
-    return NextResponse.json({ error: "invalid" }, { status: 400 });
+    return json({ error: "invalid" }, 400);
   }
-  if (!input) return NextResponse.json({ error: "invalid" }, { status: 400 });
+  if (!input) return json({ error: "invalid" }, 400);
+
+  const guard = await guardAssistantRequest(request);
+  if (!guard.ok) return json({ error: guard.error }, guard.status);
 
   const model = process.env.GEMINI_MODEL?.trim() || DEFAULT_MODEL;
   try {
@@ -191,14 +194,16 @@ export async function POST(request: Request) {
     const parsed = JSON.parse(response.text ?? "{}") as unknown;
     const record = parsed && typeof parsed === "object" ? parsed as { text?: unknown; actions?: unknown } : {};
     const text = typeof record.text === "string" ? cleanText(record.text, 1200) : "";
-    return NextResponse.json({
+    return json({
       text: text || fallback(input.locale),
       actions: parseAssistantActions(record.actions),
     });
   } catch (error) {
     const status = logGeminiFailure(error, apiKey);
-    if (status === 429) return NextResponse.json({ error: "rate_limit" }, { status: 429 });
-    if (status >= 400 && status < 600) return NextResponse.json({ error: "upstream" }, { status });
+    if (status === 429) return json({ error: "rate_limit" }, 429);
+    if (status >= 400 && status < 600) return json({ error: "upstream" }, status);
     return unavailable();
+  } finally {
+    await guard.release();
   }
 }
