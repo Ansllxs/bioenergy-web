@@ -1,0 +1,156 @@
+.root :global(.home-hero) { overflow: hidden; }
+
+.stats :global(.stats-grid) > div { position: relative; border-right-color: transparent; }
+
+.rule {
+  position: absolute;
+  top: 8%;
+  bottom: 8%;
+  right: 0;
+  width: 1px;
+  background: var(--border);
+  transform-origin: top center;
+}
+
+.featured :global(.spotlight-layout) {
+  grid-template-columns: minmax(250px, .92fr) minmax(0, 2.2fr);
+  align-items: center;
+}
+
+.featuredCopy { gap: 18px; }
+.featuredCopy p:not(:global(.eyebrow)) { max-width: 38ch; font-size: 1.02rem; line-height: 1.6; font-weight: 400; }
+
+.catalog {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .7rem;
+  width: fit-content;
+  margin-top: 4px;
+  padding: .8rem 1.2rem;
+  border: 1px solid var(--olive);
+  border-radius: 999px;
+  color: var(--ink);
+  font-size: .88rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.catalog:hover { background: var(--olive); color: var(--paper); }
+
+.solution { isolation: isolate; }
+.mask { position: absolute; inset: 0; z-index: -2; overflow: hidden; pointer-events: none; }
+.photo { position: absolute; inset: -14% 0; }
+.shot { position: absolute; inset: 0; }
+.solution :global(.solution-content) { position: relative; z-index: 1; }
+.solution:global(.solution-card) img { z-index: 1; height: 100%; width: 100%; object-fit: cover; }
+
+.process { position: relative; margin-top: 28px; }
+.process :global(.process-grid) { margin-top: 18px; }
+.rail {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 1px;
+  background: color-mix(in srgb, var(--paper) 28%, transparent);
+  pointer-events: none;
+}
+.rail span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--accent);
+  transform: scaleX(1);
+  transform-origin: left center;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .rail span { transform: scaleX(0); }
+  .root :global(.home-hero) :global(.title-line) {
+    opacity: .38;
+    text-shadow: 0 0 22px color-mix(in srgb, currentColor calc(var(--glow, 0) * 48%), transparent);
+  }
+}
+
+.contact {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-items: end;
+  min-height: clamp(520px, 62vw, 680px);
+  overflow: hidden;
+  color: var(--paper);
+}
+
+.contactMedia { position: absolute; inset: -14% 0; z-index: -2; }
+.contactMedia :global(img) { object-fit: cover; object-position: center 42%; }
+
+.contact::after {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  content: "";
+  background:
+    linear-gradient(90deg, #0b100de8, #0b100db5 46%, #0b100d73),
+    linear-gradient(180deg, #080b0b55, transparent 42%);
+}
+
+.contactInner {
+  display: grid;
+  align-content: end;
+  gap: 28px;
+  padding-block: clamp(88px, 11vw, 150px);
+}
+
+.contact :global(.section-heading) :global(.eyebrow) { color: var(--accent); }
+.contact :global(.section-heading) h2 { max-width: 11ch; }
+.contact :global(.section-heading) em { color: var(--accent); }
+.contact :global(.section-heading) p:not(:global(.eyebrow)) {
+  max-width: 38ch;
+  color: #f4f0e9;
+  font-size: clamp(1rem, 1.4vw, 1.2rem);
+  font-weight: 400;
+  line-height: 1.55;
+}
+
+.contactActions { display: flex; flex-wrap: wrap; gap: 14px; }
+
+@media (max-width: 760px) {
+  .stats :global(.stats-grid) > div:nth-child(2),
+  .stats :global(.stats-grid) > div:last-child { border: 0; }
+  .stats :global(.stats-grid) > div:nth-child(2) .rule,
+  .stats :global(.stats-grid) > div:nth-child(4) .rule { display: none; }
+  .featured :global(.spotlight-layout) { grid-template-columns: 1fr; }
+  .rail {
+    top: 8px;
+    right: auto;
+    bottom: 8px;
+    left: 0;
+    width: 1px;
+    height: auto;
+  }
+  .contact { min-height: 560px; align-items: end; }
+}
+
+@media (max-width: 760px) and (prefers-reduced-motion: no-preference) {
+  .rail span { transform: scaleY(0); transform-origin: top center; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .root :global(.button),
+  .root :global(.text-link),
+  .catalog {
+    transition: background-color .4s ease, color .4s ease, border-color .4s ease, filter .4s ease;
+  }
+
+  .root :global(.button) svg,
+  .root :global(.text-link) svg,
+  .catalog svg {
+    transition: transform .45s cubic-bezier(.22, .61, .24, 1);
+  }
+
+  .root :global(.button:hover) svg,
+  .root :global(.text-link:hover) svg,
+  .catalog:hover svg { transform: translateX(5px); }
+}

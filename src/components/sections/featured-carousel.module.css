@@ -1,0 +1,86 @@
+.carousel { min-width: 0; }
+
+.stage {
+  position: relative;
+  min-height: clamp(420px, 48vw, 520px);
+  overflow: hidden;
+  border-radius: 24px;
+  background: var(--dark);
+  touch-action: pan-y;
+}
+
+.slide { position: absolute; inset: 0; overflow: hidden; opacity: 0; }
+.slide:first-child { opacity: 1; }
+
+.media { position: absolute; inset: 0; }
+.media img { object-fit: cover; }
+
+.slide::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(270deg, #1a2115f5, #1a2115bf 40%, transparent 82%);
+}
+
+.copy {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  right: 0;
+  display: grid;
+  align-content: center;
+  gap: 0;
+  width: min(365px, 54%);
+  padding: 34px 36px 34px 10px;
+  color: white;
+  translate: 0 -50%;
+}
+
+.copy h3 {
+  margin: 0 0 4px;
+  font-size: clamp(1.7rem, 2.9vw, 2.6rem);
+  letter-spacing: -.05em;
+  line-height: 1.05;
+  font-weight: 600;
+}
+
+.copy p { margin: 0; color: #f3f0e3; }
+.copy :global(.text-link) { margin-top: 10px; }
+.copy :global(.text-link):hover { text-decoration: underline; }
+.metrics { min-height: 1.4em; margin-top: 8px; }
+
+.pause {
+  position: absolute;
+  z-index: 3;
+  top: 14px;
+  left: 14px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 50%;
+  background: #141a1066;
+  color: #f4f0e9;
+  opacity: .7;
+}
+
+.pause:hover,
+.pause:focus-visible { opacity: 1; background: #141a10b8; }
+
+@media (max-width: 760px) {
+  .stage { min-height: 390px; }
+  .slide::after { background: linear-gradient(0deg, #141a10f5, #141a1099 46%, transparent 80%); }
+  .copy {
+    top: auto;
+    bottom: 0;
+    translate: none;
+    width: 100%;
+    padding: 24px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .media { transform: none; }
+  .pause { display: none; }
+}

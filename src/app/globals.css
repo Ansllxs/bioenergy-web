@@ -11,6 +11,8 @@
 }
 
 body { margin: 0; background: var(--paper); color: var(--ink); font-family: Arial, Helvetica, sans-serif; }
+html.lenis, html.lenis body { height: auto; }
+html.lenis { scroll-behavior: auto; }
 button { cursor: pointer; }
 a { text-decoration: none; }
 :focus-visible { outline: 3px solid #869b42; outline-offset: 5px; }
