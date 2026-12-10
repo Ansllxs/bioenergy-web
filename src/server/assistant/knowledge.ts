@@ -34,7 +34,7 @@ export function assistantKnowledge() {
     ].filter(Boolean).join("\n");
   });
 
-  return redact([
+  const knowledge = redact([
     "Bioenergy is a Costa Rican solar company. Use only the facts in this knowledge base.",
     "Founded in 2017. More than eight years of photovoltaic experience. More than 200 completed projects. Coverage in all seven provinces of Costa Rica.",
     es.about.story1,
@@ -63,8 +63,9 @@ export function assistantKnowledge() {
       ["Instagram", contact.instagram],
       ["Location", contact.location],
     ]),
-    "The corporate email address is not confirmed and must not be stated, guessed, or repeated.",
     "Completed projects:",
     projectBlocks.join("\n\n"),
   ].join("\n\n"));
+
+  return `${knowledge}\n\nApproved corporate email: ${contact.email}. This is the only email address that may be stated. Do not guess or repeat any other address. Project evaluation answers, including province, canton, exact address, name, and personal contact details, are not part of this knowledge base and must not be requested or repeated from a visitor's evaluation.`;
 }

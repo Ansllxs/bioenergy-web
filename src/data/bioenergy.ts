@@ -3,7 +3,7 @@ import { projectMedia, type ProjectMedia } from "./project-media";
 export const contact = {
   phone: "+506 6460-5411",
   whatsapp: "https://wa.me/50664605411",
-  email: "steven@bioenergysol.com",
+  email: "info@bioenergysol.com",
   location: "Ciudad Quesada, San Carlos, Costa Rica",
   instagram: "https://www.instagram.com/bioenergy.sol/",
 };

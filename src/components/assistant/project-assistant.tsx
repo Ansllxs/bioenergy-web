@@ -31,6 +31,7 @@ type EvalAnswers = {
   property?: PropertyId;
   province?: string;
   canton?: string;
+  address?: string;
   bill?: BillId;
   objective?: ObjectiveId;
   notes?: string;
@@ -59,6 +60,16 @@ function emailOk(value: string) {
 
 function phoneOk(value: string) {
   return value.replace(/\D/g, "").length >= 8;
+}
+
+function placeOk(value: string) {
+  const text = value.trim();
+  return text.length >= 2 && /\p{L}/u.test(text);
+}
+
+function addressOk(value: string) {
+  const text = value.trim().replace(/\s+/g, " ");
+  return text.length >= 5 && /\p{L}/u.test(text);
 }
 
 export function ProjectAssistant({ showLauncher = true }: { showLauncher?: boolean }) {
@@ -268,10 +279,21 @@ export function ProjectAssistant({ showLauncher = true }: { showLauncher?: boole
 
   function submitLocation(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    const canton = answers.canton?.trim().replace(/\s+/g, " ") ?? "";
+    const address = answers.address?.trim().replace(/\s+/g, " ") ?? "";
     if (!answers.province) {
       setError(t("errors.province"));
       return;
     }
+    if (!placeOk(canton)) {
+      setError(t("errors.canton"));
+      return;
+    }
+    if (!addressOk(address)) {
+      setError(t("errors.address"));
+      return;
+    }
+    setAnswers((current) => ({ ...current, canton, address }));
     go("bill");
   }
 
@@ -342,6 +364,7 @@ export function ProjectAssistant({ showLauncher = true }: { showLauncher?: boole
   const summaryRows = [
     ["property", answers.property ? t(`property.${answers.property}`) : ""],
     ["location", [answers.province, answers.canton].filter(Boolean).join(", ")],
+    ["address", answers.address?.trim() ?? ""],
     ["bill", answers.bill ? t(`bills.${answers.bill}`) : ""],
     ["objective", answers.objective ? t(`objectives.${answers.objective}`) : ""],
     ["notes", answers.notes?.trim() || t("noNotes")],
@@ -492,7 +515,10 @@ export function ProjectAssistant({ showLauncher = true }: { showLauncher?: boole
                     {provinces.map((province) => <option key={province} value={province}>{province}</option>)}
                   </select>
                   <label htmlFor="eval-canton">{t("cantonLabel")}</label>
-                  <input id="eval-canton" value={answers.canton ?? ""} maxLength={80} onChange={(event) => setAnswer("canton", event.target.value)} />
+                  <input id="eval-canton" value={answers.canton ?? ""} maxLength={80} autoComplete="address-level2" aria-required="true" onChange={(event) => setAnswer("canton", event.target.value)} />
+                  <label htmlFor="eval-address">{t("addressLabel")}</label>
+                  <input id="eval-address" value={answers.address ?? ""} maxLength={180} autoComplete="street-address" aria-required="true" aria-describedby="eval-address-help" onChange={(event) => setAnswer("address", event.target.value)} />
+                  <p className="assistant-note" id="eval-address-help">{t("addressHelp")}</p>
                   {error && <p className="assistant-error" role="alert">{error}</p>}
                   <button className="button button-accent" type="submit">{t("continue")} <ArrowRight size={17} /></button>
                 </form>
@@ -563,7 +589,7 @@ export function ProjectAssistant({ showLauncher = true }: { showLauncher?: boole
                       <div key={key}>
                         <dt>{t(`summary.${key}`)}</dt>
                         <dd>{value}</dd>
-                        <button type="button" onClick={() => go(key === "details" ? "details" : key === "location" ? "location" : key)}>{t("edit")}</button>
+                        <button type="button" onClick={() => go(key === "address" ? "location" : key)}>{t("edit")}</button>
                       </div>
                     ))}
                   </dl>

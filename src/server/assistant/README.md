@@ -16,7 +16,7 @@ The response is `{ text, actions }`. Actions are allowlisted: `VIEW_PROJECTS`, `
 
 ## Knowledge
 
-The server prompt is built from the published company copy and the existing project catalog. The corporate email is omitted because it is not confirmed. Project evaluation answers and personal contact details are not sent to Gemini.
+The server prompt is built from the published company copy and the existing project catalog. The approved corporate email is info@bioenergysol.com. Project evaluation answers, including location and personal contact details, are not sent to Gemini.
 
 ## Limits
 

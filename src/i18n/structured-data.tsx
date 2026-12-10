@@ -18,6 +18,7 @@ function organization(site: string) {
     url: site,
     foundingDate: "2017",
     telephone: "+50664605411",
+    email: contact.email,
     logo: `${site}/logos/bioenergy.png`,
     image: `${site}/images/equipo-bioenergy.webp`,
     sameAs: [contact.instagram],
