@@ -1,14 +1,14 @@
 const messages = {
   meta: {
-    homeTitle: "Bioenergy · Solar energy solutions",
-    homeDescription: "Solar, storage, and backup solutions for homes and businesses in Costa Rica.",
-    aboutTitle: "About us",
-    aboutDescription: "Meet the Costa Rican Bioenergy team and how it designs, installs, and supports solar projects across the country.",
+    homeTitle: "Bioenergy · Solar energy in Costa Rica",
+    homeDescription: "Bioenergy designs, installs, and supports solar, storage, and backup systems across all seven provinces of Costa Rica. Founded in 2017.",
+    aboutTitle: "About Bioenergy",
+    aboutDescription: "Costa Rican company founded in 2017. It designs, installs, and supports solar projects in all seven provinces.",
     contactTitle: "Contact",
-    contactDescription: "Contact Bioenergy on WhatsApp or start an evaluation of your solar project in Costa Rica.",
+    contactDescription: "Contact Bioenergy by phone or WhatsApp, or start an evaluation of your solar project in Costa Rica.",
     projectsTitle: "Success stories",
     privacyTitle: "Privacy notice",
-    privacyDescription: "How the Bioenergy website assistant handles messages, evaluation answers, and request limits.",
+    privacyDescription: "How the Bioenergy website assistant handles messages, project evaluation, and request limits.",
     projectsDescription: "Solar and storage projects completed by Bioenergy in Costa Rica.",
   },
   nav: {

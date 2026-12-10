@@ -6,6 +6,7 @@ import { SiteHeader } from "@/components/layout/site-header";
 import { HeroVideo } from "@/components/sections/hero-video";
 import { contact } from "@/data/bioenergy";
 import { localeOf, localizedMetadata } from "@/i18n/seo";
+import { JsonLd, breadcrumbGraph } from "@/i18n/structured-data";
 import styles from "./contact.module.css";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
@@ -20,9 +21,11 @@ export default async function ContactPage({ params }: { params: Promise<{ locale
   const locale = localeOf(requested);
   setRequestLocale(locale);
   const t = await getTranslations("contact");
+  const nav = await getTranslations("nav");
 
   return (
     <PublicSite showAssistantLauncher={false}>
+      <JsonLd data={breadcrumbGraph(locale, [{ name: nav("home"), path: "/" }, { name: nav("contact"), path: "/contact" }])} />
       <div className="hero-stage">
       <section className={`hero ${styles.hero}`}>
         <HeroVideo

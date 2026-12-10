@@ -42,3 +42,8 @@ Set these server environment variables for Production, and for Preview if those 
 - `ASSISTANT_GLOBAL_MINUTE_LIMIT` and `ASSISTANT_GLOBAL_DAILY_LIMIT` only when the defaults should change
 
 Create the Upstash Redis database on its free tier. Do not enable Gemini billing or a paid model. Do not put the values in git. `.env.local` is ignored by the `.env*` rule; `.env.example` is the only env file that stays in the repository.
+
+Also set:
+
+- `SITE_URL=https://www.bioenergysol.com`
+- `SITE_INDEXABLE=false` until that domain is the live production host. Preview deployments are not indexed even if this value is true. Change it to `true` and redeploy only after the domain is connected.

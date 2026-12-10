@@ -98,7 +98,10 @@ function instructions(locale: Locale) {
 }
 
 function json(body: { error: string } | { text: string; actions: unknown }, status = 200) {
-  return NextResponse.json(body, { status, headers: { "Cache-Control": "no-store" } });
+  return NextResponse.json(body, {
+    status,
+    headers: { "Cache-Control": "no-store", "X-Robots-Tag": "noindex, nofollow" },
+  });
 }
 
 function unavailable() {

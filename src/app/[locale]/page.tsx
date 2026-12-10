@@ -12,6 +12,7 @@ import { contact } from "@/data/bioenergy";
 import { localizedProjects, type SectorId } from "@/i18n/localize";
 import { Link } from "@/i18n/navigation";
 import { localeOf, localizedMetadata } from "@/i18n/seo";
+import { JsonLd, serviceGraph } from "@/i18n/structured-data";
 import styles from "./home.module.css";
 
 const solutionMedia = [
@@ -27,7 +28,8 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const { locale: requested } = await params;
   const locale = localeOf(requested);
   const t = await getTranslations({ locale, namespace: "meta" });
-  return localizedMetadata(locale, "/", t("homeTitle"), t("homeDescription"), true);
+  const about = await getTranslations({ locale, namespace: "about" });
+  return localizedMetadata(locale, "/", t("homeTitle"), t("homeDescription"), { absolute: true, imageAlt: about("heroAlt") });
 }
 
 export default async function HomePage({ params }: { params: Promise<{ locale: string }> }) {
@@ -35,6 +37,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   const locale = localeOf(requested);
   setRequestLocale(locale);
   const t = await getTranslations("home");
+  const about = await getTranslations("about");
   const sectors = await getTranslations("sectors");
   const names = t.raw("solutionNames") as string[];
   const copies = t.raw("solutionCopy") as string[];
@@ -55,6 +58,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
 
   return (
     <PublicSite>
+      <JsonLd data={serviceGraph(names, copies)} />
       <HomeExperience className={styles.root}>
       <section className="hero home-hero">
         <HeroVideo />
@@ -95,7 +99,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                 <div className={styles.mask} data-mask>
                   <div className={styles.photo} data-photo>
                     <div className={styles.shot} data-shot>
-                      <Image fill src={image} alt="" sizes="(max-width: 760px) 45vw, 18vw" />
+                      <Image fill src={image} alt={names[index]} sizes="(max-width: 760px) 45vw, 18vw" />
                     </div>
                   </div>
                 </div>
@@ -138,7 +142,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
 
       <section className={styles.contact} data-home-contact aria-labelledby="contacto-home">
         <div className={styles.contactMedia} data-contact-media aria-hidden="true">
-          <Image src="/images/equipo-bioenergy.webp" alt="" fill sizes="100vw" />
+          <Image src="/images/equipo-bioenergy.webp" alt={about("heroAlt")} fill sizes="100vw" />
         </div>
         <div className={`shell ${styles.contactInner}`}>
           <div className="section-heading">

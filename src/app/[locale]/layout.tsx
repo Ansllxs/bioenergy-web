@@ -3,6 +3,7 @@ import { getMessages, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { ProjectAssistant } from "@/components/assistant/project-assistant";
 import { LocaleHtmlLang } from "@/components/layout/locale-html-lang";
+import { JsonLd, siteGraph } from "@/i18n/structured-data";
 import { routing } from "@/i18n/routing";
 
 export const instant = false;
@@ -18,7 +19,9 @@ export default async function LocaleLayout({ children, params }: { children: Rea
   const messages = await getMessages();
   return (
     <NextIntlClientProvider locale={locale} messages={messages}>
+      <script dangerouslySetInnerHTML={{ __html: `document.documentElement.lang=${JSON.stringify(locale === "en" ? "en" : "es-CR")}` }} />
       <LocaleHtmlLang locale={locale} />
+      <JsonLd data={siteGraph()} />
       {children}
       <ProjectAssistant />
     </NextIntlClientProvider>

@@ -13,6 +13,7 @@ import { localizedProjects, type SectorId } from "@/i18n/localize";
 import { Link } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 import { localeOf, localizedMetadata } from "@/i18n/seo";
+import { JsonLd, breadcrumbGraph } from "@/i18n/structured-data";
 import "../projects.css";
 
 export function generateStaticParams() {
@@ -25,7 +26,8 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const sectors = await getTranslations({ locale, namespace: "sectors" });
   const project = localizedProjects(locale, (id: SectorId) => sectors(id)).find((item) => item.slug === slug);
   if (!project) return {};
-  return localizedMetadata(locale, `/projects/${slug}`, project.name, project.description);
+  const title = locale === "en" ? `${project.name} in ${project.location}` : `${project.name} en ${project.location}`;
+  return localizedMetadata(locale, `/projects/${slug}`, title, project.description, { image: project.image, imageAlt: project.alt });
 }
 
 export default async function ProjectPage({ params }: { params: Promise<{ locale: string; slug: string }> }) {
@@ -33,6 +35,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ locale
   const locale = localeOf(requested);
   setRequestLocale(locale);
   const t = await getTranslations("projects");
+  const nav = await getTranslations("nav");
   const sectors = await getTranslations("sectors");
   const project = localizedProjects(locale, (id: SectorId) => sectors(id)).find((item) => item.slug === slug);
   if (!project) notFound();
@@ -45,6 +48,11 @@ export default async function ProjectPage({ params }: { params: Promise<{ locale
 
   return (
     <PublicSite>
+      <JsonLd data={breadcrumbGraph(locale, [
+        { name: nav("home"), path: "/" },
+        { name: nav("projects"), path: "/projects" },
+        { name: project.name, path: `/projects/${project.slug}` },
+      ])} />
       <div className="hero-stage">
       <section className="hero project-detail-hero">
         <Image className="hero-media" fill src={project.image} alt={project.alt} sizes="100vw" preload />

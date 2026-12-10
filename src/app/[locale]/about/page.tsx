@@ -7,6 +7,7 @@ import { PublicSite } from "@/components/layout/public-site";
 import { SiteHeader } from "@/components/layout/site-header";
 import { Link } from "@/i18n/navigation";
 import { localeOf, localizedMetadata } from "@/i18n/seo";
+import { JsonLd, breadcrumbGraph } from "@/i18n/structured-data";
 import styles from "./about.module.css";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
@@ -21,10 +22,12 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
   const locale = localeOf(requested);
   setRequestLocale(locale);
   const t = await getTranslations("about");
+  const nav = await getTranslations("nav");
   const work = t.raw("steps") as [string, string][];
 
   return (
     <PublicSite>
+      <JsonLd data={breadcrumbGraph(locale, [{ name: nav("home"), path: "/" }, { name: nav("about"), path: "/about" }])} />
       <div className={styles.heroStage}>
         <section className={`hero ${styles.hero}`}>
           <div className={styles.heroImage}>

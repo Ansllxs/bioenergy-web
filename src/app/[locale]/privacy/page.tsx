@@ -2,6 +2,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { PublicSite } from "@/components/layout/public-site";
 import { SiteHeader } from "@/components/layout/site-header";
 import { localeOf, localizedMetadata } from "@/i18n/seo";
+import { JsonLd, breadcrumbGraph } from "@/i18n/structured-data";
 import styles from "./privacy.module.css";
 
 type PrivacySection = {
@@ -23,10 +24,13 @@ export default async function PrivacyPage({ params }: { params: Promise<{ locale
   const locale = localeOf(requested);
   setRequestLocale(locale);
   const t = await getTranslations("privacyPage");
+  const nav = await getTranslations("nav");
+  const footer = await getTranslations("footer");
   const sections = t.raw("sections") as PrivacySection[];
 
   return (
     <PublicSite>
+      <JsonLd data={breadcrumbGraph(locale, [{ name: nav("home"), path: "/" }, { name: footer("privacy"), path: "/privacy" }])} />
       <SiteHeader />
       <article className={`shell ${styles.page}`}>
         <p className="eyebrow">{t("kicker")}</p>
