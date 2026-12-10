@@ -1,3 +1,4 @@
+import { AnimatedNumber } from "@/components/animations/animated-number";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -8,7 +9,7 @@ import { SiteHeader } from "@/components/layout/site-header";
 import styles from "./about.module.css";
 
 export const metadata: Metadata = {
-  title: "About Us",
+  title: "Sobre nosotros",
   description: "Conocé al equipo costarricense de Bioenergy y cómo diseña, instala y acompaña proyectos solares en todo el país.",
 };
 
@@ -47,9 +48,9 @@ export default function AboutPage() {
             </ScrollReveal>
           </div>
           <div className={styles.numbers} aria-label="Bioenergy en cifras">
-            <ScrollReveal className={styles.number}><dl><dt>Proyectos realizados</dt><dd>+200</dd></dl></ScrollReveal>
-            <ScrollReveal className={styles.number}><dl><dt>Años de experiencia</dt><dd>8+</dd></dl></ScrollReveal>
-            <ScrollReveal className={styles.number}><dl><dt>Provincias con cobertura</dt><dd>7</dd></dl></ScrollReveal>
+            <ScrollReveal className={styles.number}><dl><dt>Proyectos realizados</dt><dd><AnimatedNumber value="+200" /></dd></dl></ScrollReveal>
+            <ScrollReveal className={styles.number}><dl><dt>Años de experiencia</dt><dd><AnimatedNumber value="8+" /></dd></dl></ScrollReveal>
+            <ScrollReveal className={styles.number}><dl><dt>Provincias con cobertura</dt><dd><AnimatedNumber value="7" /></dd></dl></ScrollReveal>
           </div>
         </div>
       </section>

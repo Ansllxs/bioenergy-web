@@ -1,0 +1,15 @@
+.metric {
+  display: inline-grid;
+  position: relative;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.reserved,
+.display {
+  grid-area: 1 / 1;
+}
+
+.reserved {
+  visibility: hidden;
+}

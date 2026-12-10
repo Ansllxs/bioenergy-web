@@ -4,9 +4,9 @@ import { ArrowRight } from "lucide-react";
 import { StartProject } from "@/components/assistant/project-assistant";
 
 const navigation = [
-  { href: "/", label: "Home" },
+  { href: "/", label: "Inicio" },
   { href: "/projects", label: "Casos de éxito" },
-  { href: "/about", label: "About Us" },
+  { href: "/about", label: "Sobre nosotros" },
   { href: "/contact", label: "Contacto" },
 ];
 

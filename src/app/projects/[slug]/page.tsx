@@ -1,3 +1,4 @@
+import { AnimatedNumber } from "@/components/animations/animated-number";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -29,7 +30,7 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
     { label: "Potencia fotovoltaica", value: project.power },
     { label: "Módulos solares", value: project.panels },
     { label: "Almacenamiento", value: project.storage },
-  ].filter((item) => item.value);
+  ].filter((item): item is { label: string; value: string } => item.value !== undefined);
 
   return (
     <PublicSite>
@@ -52,7 +53,7 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[slug
           </ScrollReveal>
           <ScrollReveal>
             <dl className="project-stat-grid">
-              {metrics.map(({ label, value }) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
+              {metrics.map(({ label, value }) => <div key={label}><dt>{label}</dt><dd><AnimatedNumber value={value} /></dd></div>)}
             </dl>
           </ScrollReveal>
           <ScrollReveal className="project-equipment">

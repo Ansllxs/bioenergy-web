@@ -1,3 +1,5 @@
+import { ScrollReveal } from "@/components/animations/scroll-reveal";
+import { AnimatedNumber } from "@/components/animations/animated-number";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, BatteryCharging, Droplet, MapPin, MessageCircle, Sun, Zap } from "lucide-react";
@@ -8,7 +10,7 @@ import { HeroVideo } from "@/components/sections/hero-video";
 import { contact, projects } from "@/data/bioenergy";
 
 const solutions = [
-  { name: "On-Grid", icon: Sun, image: "/images/sistema-on-grid.webp", copy: "Generá energía solar con un sistema conectado a la red eléctrica." },
+  { name: "Conectados a la red", icon: Sun, image: "/images/sistema-on-grid.webp", copy: "Generá energía solar con un sistema conectado a la red eléctrica." },
   { name: "Híbridos", icon: Zap, image: "/images/sistema-hibrido.webp", copy: "Combiná energía solar, baterías y red para respaldar cargas y gestionar el consumo." },
   { name: "Bombeo solar", icon: Droplet, image: "/images/bombeo-solar.webp", copy: "Aprovechá la energía solar para el suministro de agua en fincas y comunidades." },
   { name: "Almacenamiento", icon: BatteryCharging, image: "/images/almacenamiento.webp", copy: "Guardá energía en baterías de litio para usarla cuando tu proyecto la necesite." },
@@ -40,16 +42,16 @@ export default function HomePage() {
       </section>
 
       <section className="stats" aria-label="Bioenergy en cifras">
-        <div className="shell stats-grid">
-          <div><strong>+200</strong><span>Proyectos realizados</span></div>
-          <div><strong>8+</strong><span>Años de experiencia</span></div>
-          <div><strong>7</strong><span>Provincias con cobertura</span></div>
+        <ScrollReveal className="shell stats-grid">
+          <div><strong><AnimatedNumber value="+200" /></strong><span>Proyectos realizados</span></div>
+          <div><strong><AnimatedNumber value="8+" /></strong><span>Años de experiencia</span></div>
+          <div><strong><AnimatedNumber value="7" /></strong><span>Provincias con cobertura</span></div>
           <div className="coverage"><MapPin size={34} strokeWidth={1.3} /><span>Cobertura<br />nacional</span></div>
-        </div>
+        </ScrollReveal>
       </section>
 
       <section className="band band-dark">
-        <div className="shell solutions-layout">
+        <ScrollReveal className="shell solutions-layout">
           <div className="section-heading">
             <p className="eyebrow">Nuestras soluciones</p>
             <h2>Tecnología solar para distintos <em>escenarios.</em></h2>
@@ -62,11 +64,11 @@ export default function HomePage() {
               </article>
             ))}
           </div>
-        </div>
+        </ScrollReveal>
       </section>
 
       <section className="band">
-        <div className="shell spotlight-layout">
+        <ScrollReveal className="shell spotlight-layout">
           <div className="section-heading">
             <p className="eyebrow">Casos de éxito</p>
             <h2>Proyectos que generan <em>independencia.</em></h2>
@@ -75,20 +77,20 @@ export default function HomePage() {
             <Image src={featured.image} alt={featured.alt} fill sizes="(max-width: 760px) 100vw, 65vw" />
             <div className="spotlight-content">
               <h3>{featured.name}</h3><p>{featured.location}</p>
-              <p>{featured.power} · {featured.storage}</p>
+              <p>{[featured.power, featured.storage].filter((metric) => metric !== undefined).map((metric, index) => <span key={metric}>{index > 0 && " · "}<AnimatedNumber value={metric} /></span>)}</p>
               <span className="text-link">Ver proyecto <ArrowRight size={18} /></span>
             </div>
           </Link>
-        </div>
+        </ScrollReveal>
       </section>
 
       <section className="band band-olive">
-        <div className="shell">
+        <ScrollReveal className="shell">
           <p className="eyebrow">Nuestra metodología</p>
           <ol className="process-grid">
             {stages.map(([name, detail], index) => <li key={name}><span>0{index + 1}</span><div><h3>{name}</h3><p>{detail}</p></div></li>)}
           </ol>
-        </div>
+        </ScrollReveal>
       </section>
     </PublicSite>
   );

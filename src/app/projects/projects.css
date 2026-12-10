@@ -56,10 +56,6 @@
 .gallery-clip { grid-column: 1 / -1; }
 .project-gallery figcaption { padding: 10px 2px; color: #e5e4d9; font-size: .92rem; }
 
-[data-reveal] { transition: opacity .48s ease, transform .55s cubic-bezier(.22,.68,.32,1); }
-[data-reveal="pending"] { opacity: .2; transform: translateY(28px); }
-[data-reveal="visible"] { opacity: 1; transform: none; }
-
 @media (max-width: 760px) {
   .project-card, .project-detail-intro, .project-equipment, .project-gallery { grid-template-columns: 1fr; }
   .project-picture { min-height: 235px; }
@@ -67,7 +63,4 @@
   .project-stat-grid { margin-top: 43px; }
   .project-catalog-band { padding-top: 40px; }
   .project-filters button { padding-inline: 14px; }
-}
-@media (prefers-reduced-motion: reduce) {
-  [data-reveal] { transition: none; opacity: 1; transform: none; }
 }

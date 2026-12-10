@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Administration",
+  title: "Administración",
   robots: {
     index: false,
     follow: false,
@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 export default function AdminPage() {
   return (
     <main>
-      <h1>Administration</h1>
+      <h1>Administración</h1>
     </main>
   );
 }

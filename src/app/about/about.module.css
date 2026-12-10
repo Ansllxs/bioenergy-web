@@ -32,15 +32,6 @@
 .steps > :nth-child(4) { --reveal-delay: 195ms; }
 
 @media (prefers-reduced-motion: no-preference) {
-  :is(.story, .numbers, .teamIntro, .teamPhotos, .installation, .process) :global([data-reveal]),
-  :is(.installation, .storyCopy):global([data-reveal]),
-  .installation + :global([data-reveal]) {
-    transition: opacity 550ms ease, transform 650ms cubic-bezier(.2,.65,.25,1);
-    transition-delay: var(--reveal-delay, 0ms);
-  }
-  :is(.story, .numbers, .teamIntro, .teamPhotos, .process) :global([data-reveal="pending"]),
-  :is(.installation, .storyCopy):global([data-reveal="pending"]),
-  .installation + :global([data-reveal="pending"]) { opacity: .2; transform: translateY(28px); }
   @supports (animation-timeline: scroll(root block)) {
     .heroImage img {
       animation: hero-drift linear both;

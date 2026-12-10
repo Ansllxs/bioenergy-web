@@ -11,33 +11,30 @@ export function ScrollReveal({ children, className }: { children: ReactNode; cla
     const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
 
     const observer = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) {
-        element.dataset.reveal = "visible";
-        observer.disconnect();
-      }
-    }, { rootMargin: "0px 0px -44px 0px" });
+      const boundary = entry.rootBounds?.bottom ?? window.innerHeight;
+      const below = !entry.isIntersecting && entry.boundingClientRect.top >= boundary;
+      element.dataset.reveal = below && !element.contains(document.activeElement) ? "pending" : "visible";
+    }, { rootMargin: "0px 0px -12% 0px" });
 
-    function revealOnFocus() {
+    function showOnFocus() {
+      if (element) element.dataset.reveal = "visible";
+    }
+
+    function syncObservation() {
       if (!element) return;
-      element.dataset.reveal = "visible";
       observer.disconnect();
+      delete element.dataset.reveal;
+      if (!preference.matches) observer.observe(element);
     }
 
-    function respectPreference() {
-      if (preference.matches) revealOnFocus();
-    }
+    syncObservation();
+    element.addEventListener("focusin", showOnFocus);
+    preference.addEventListener("change", syncObservation);
 
-    if (!preference.matches && element.getBoundingClientRect().top > window.innerHeight) {
-      element.dataset.reveal = "pending";
-      observer.observe(element);
-    }
-
-    element.addEventListener("focusin", revealOnFocus);
-    preference.addEventListener("change", respectPreference);
     return () => {
       observer.disconnect();
-      element.removeEventListener("focusin", revealOnFocus);
-      preference.removeEventListener("change", respectPreference);
+      element.removeEventListener("focusin", showOnFocus);
+      preference.removeEventListener("change", syncObservation);
       delete element.dataset.reveal;
     };
   }, []);

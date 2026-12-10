@@ -4,6 +4,7 @@ import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, MapPin } from "lucide-react";
+import { AnimatedNumber } from "@/components/animations/animated-number";
 import { ScrollReveal } from "@/components/animations/scroll-reveal";
 import { ProjectVideo } from "@/components/projects/project-video";
 import type { Project } from "@/data/bioenergy";
@@ -41,7 +42,7 @@ export function ProjectCatalog({ projects }: { projects: Project[] }) {
                   <p className="project-location"><MapPin size={17} aria-hidden="true" />{location}</p>
                   <p className="project-description">{description}</p>
                   <div className="project-metrics">
-                    {[power, panels, storage].filter(Boolean).map((metric) => <span key={metric}>{metric}</span>)}
+                    {[power, panels, storage].filter((metric) => metric !== undefined).map((metric) => <AnimatedNumber key={metric} value={metric} />)}
                   </div>
                   <Link className="text-link" href={href}>Ver proyecto <ArrowRight size={17} /></Link>
                 </div>
