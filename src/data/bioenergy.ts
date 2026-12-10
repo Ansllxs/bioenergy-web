@@ -1,0 +1,46 @@
+export const contact = {
+  phone: "+506 6460-5411",
+  whatsapp: "https://wa.me/50664605411",
+  email: "steven@bioenergysol.com",
+  location: "Ciudad Quesada, San Carlos, Costa Rica",
+  instagram: "https://www.instagram.com/bioenergy.sol/",
+};
+
+export const projects = [
+  {
+    slug: "verduleria-don-joaquin",
+    name: "Verdulería Don Joaquín",
+    location: "Nicoya, Guanacaste",
+    sector: "Comercial",
+    power: "92,04 kWp",
+    panels: "156 paneles",
+    storage: "96 kWh",
+    description: "Sistema fotovoltaico off-grid con baterías y transferencia automática a la red para respaldar la operación del comercio.",
+    image: "/images/verduleria-don-joaquin.webp",
+    alt: "Instalación solar de Verdulería Don Joaquín, en Nicoya",
+  },
+  {
+    slug: "casa-atenas",
+    name: "Casa Atenas",
+    location: "Atenas, Alajuela",
+    sector: "Residencial",
+    power: "10,80 kWp",
+    panels: "24 paneles",
+    storage: "32 kWh",
+    description: "Sistema residencial con paneles Full Black y baterías de litio, integrado a la arquitectura de la vivienda.",
+    image: "/images/casa-atenas.webp",
+    alt: "Paneles solares de Casa Atenas",
+  },
+  {
+    slug: "mts-multiservicios",
+    name: "MTS Multiservicios",
+    location: "San Ramón, Alajuela",
+    sector: "Comercial",
+    power: "42,48 kWp",
+    panels: "72 paneles",
+    storage: "80 kWh",
+    description: "Sistema trifásico de 208 V con almacenamiento de alto voltaje y configuración de cero inyección.",
+    image: "/images/mts-multiservicios.webp",
+    alt: "Instalación fotovoltaica de MTS Multiservicios",
+  },
+];
