@@ -1,4 +1,5 @@
 import { AnimatedNumber } from "@/components/animations/animated-number";
+import { BrandTechnologies } from "@/components/sections/brand-technologies";
 import Image from "next/image";
 import { ArrowRight } from "lucide-react";
 import { getTranslations, setRequestLocale } from "next-intl/server";
@@ -134,6 +135,19 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
           <Link href="/projects" className={`text-link ${styles.projectLink}`}>{t("viewProjects")} <ArrowRight size={18} aria-hidden="true" /></Link>
         </div>
       </section>
+
+      <BrandTechnologies
+        eyebrow={t("brandsEyebrow")}
+        title={t("brandsTitle")}
+        emphasis={t("brandsEmphasis")}
+        body={t("brandsBody")}
+        labels={{
+          inverters: t("brandsInverters"),
+          storage: t("brandsStorage"),
+          pumping: t("brandsPumping"),
+          generation: t("brandsGeneration"),
+        }}
+      />
     </PublicSite>
   );
 }
