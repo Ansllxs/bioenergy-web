@@ -1,13 +1,16 @@
-import Link from "next/link";
+import { getTranslations } from "next-intl/server";
+import { Link } from "@/i18n/navigation";
 
-export default function NotFound() {
+export default async function NotFound() {
+  const t = await getTranslations("notFound");
+
   return (
     <main className="band">
       <div className="shell section-heading">
-        <p className="eyebrow">Error 404</p>
-        <h1>Página no encontrada</h1>
-        <p>La dirección que buscás ya no está disponible o se escribió incorrectamente.</p>
-        <div><Link className="button button-accent" href="/">Volver al inicio</Link></div>
+        <p className="eyebrow">{t("eyebrow")}</p>
+        <h1>{t("title")}</h1>
+        <p>{t("body")}</p>
+        <div><Link className="button button-accent" href="/">{t("home")}</Link></div>
       </div>
     </main>
   );

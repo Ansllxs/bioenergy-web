@@ -1,13 +1,16 @@
 import Image from "next/image";
-import Link from "next/link";
 import { Camera, Mail, MapPin, MessageCircle } from "lucide-react";
+import { getTranslations } from "next-intl/server";
 import { contact } from "@/data/bioenergy";
+import { Link } from "@/i18n/navigation";
 
-export function SiteFooter() {
+export async function SiteFooter() {
+  const t = await getTranslations("nav");
+  const footer = await getTranslations("footer");
   return (
     <footer className="site-footer">
       <div className="shell footer-inner">
-        <Link href="/" aria-label="Bioenergy, inicio"><Image src="/logos/bioenergy.png" width={240} height={79} alt="Bioenergy Soluciones de Energía Solar" /></Link>
+        <Link href="/" aria-label={t("homeLabel")}><Image src="/logos/bioenergy.png" width={240} height={79} alt={t("logoAlt")} /></Link>
         <address>
           <a href={contact.whatsapp} target="_blank" rel="noreferrer"><MessageCircle size={22} /> {contact.phone}</a>
           <a href={`mailto:${contact.email}`}><Mail size={22} /> {contact.email}</a>
@@ -15,7 +18,7 @@ export function SiteFooter() {
           <a href={contact.instagram} target="_blank" rel="noreferrer"><Camera size={22} /> @bioenergy.sol</a>
         </address>
       </div>
-      <p className="site-credit">Creado en 2017 Derechos Reservados 2026 diseñado por Angie Alpízar</p>
+      <p className="site-credit">{footer("credit")}</p>
     </footer>
   );
 }

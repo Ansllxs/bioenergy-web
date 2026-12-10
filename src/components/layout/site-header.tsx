@@ -1,19 +1,20 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
 import { useLayoutEffect, useRef } from "react";
-import { usePathname } from "next/navigation";
 import { ArrowRight } from "lucide-react";
 import gsap from "gsap";
+import { useLocale, useTranslations } from "next-intl";
 import { StartProject } from "@/components/assistant/project-assistant";
+import { LanguageSwitcher } from "@/components/layout/language-switcher";
+import { Link, usePathname } from "@/i18n/navigation";
 
 const navigation = [
-  { href: "/", label: "Inicio" },
-  { href: "/projects", label: "Casos de éxito" },
-  { href: "/about", label: "Sobre nosotros" },
-  { href: "/contact", label: "Contacto" },
-];
+  { href: "/", key: "home" },
+  { href: "/projects", key: "projects" },
+  { href: "/about", key: "about" },
+  { href: "/contact", key: "contact" },
+] as const;
 
 type IndicatorPlace = { x: number; y: number; width: number };
 
@@ -41,7 +42,9 @@ function shown(element: HTMLElement) {
 }
 
 export function SiteHeader({ active }: { active?: string }) {
-  const pathname = usePathname();
+  const pathname = usePathname() || "/";
+  const locale = useLocale();
+  const t = useTranslations("nav");
   const current = routeHref(pathname) ?? active;
   const navRef = useRef<HTMLElement>(null);
   const indicatorRef = useRef<HTMLSpanElement>(null);
@@ -116,20 +119,23 @@ export function SiteHeader({ active }: { active?: string }) {
       }
       gsap.killTweensOf(indicator);
     };
-  }, [current]);
+  }, [current, locale]);
 
   return (
     <header className="site-header">
-      <Link href="/" aria-label="Bioenergy, inicio">
-        <Image src="/logos/bioenergy.png" alt="Bioenergy Soluciones de Energía Solar" width={185} height={61} priority />
+      <Link href="/" aria-label={t("homeLabel")}>
+        <Image src="/logos/bioenergy.png" alt={t("logoAlt")} width={185} height={61} priority />
       </Link>
-      <nav ref={navRef} aria-label="Navegación principal">
-        {navigation.map(({ href, label }) => (
-          <Link key={href} href={href} aria-current={current === href ? "page" : undefined}>{label}</Link>
+      <nav ref={navRef} aria-label={t("primary")}>
+        {navigation.map(({ href, key }) => (
+          <Link key={href} href={href} aria-current={current === href ? "page" : undefined}>{t(key)}</Link>
         ))}
         <span ref={indicatorRef} className="nav-indicator" aria-hidden="true" />
       </nav>
-      <StartProject className="button button-paper header-cta">Cotizar proyecto <ArrowRight size={18} /></StartProject>
+      <div className="header-actions">
+        <LanguageSwitcher />
+        <StartProject className="button button-paper header-cta">{t("quote")} <ArrowRight size={18} /></StartProject>
+      </div>
     </header>
   );
 }

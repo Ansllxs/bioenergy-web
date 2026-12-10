@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Pause, Play } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 export function ProjectVideo({ src, poster, title }: { src: string; poster: string; title: string }) {
   const frame = useRef<HTMLDivElement>(null);
@@ -9,6 +10,7 @@ export function ProjectVideo({ src, poster, title }: { src: string; poster: stri
   const manuallyPaused = useRef(false);
   const [playing, setPlaying] = useState(false);
   const [failed, setFailed] = useState(false);
+  const t = useTranslations("media");
 
   useEffect(() => {
     const element = frame.current;
@@ -67,10 +69,11 @@ export function ProjectVideo({ src, poster, title }: { src: string; poster: stri
         onError={() => setFailed(true)}
       />
       {!failed && (
-        <button className="project-video-control" type="button" onClick={togglePlayback} aria-label={`${playing ? "Pausar" : "Reproducir"} ${title}`}>
+        <button className="project-video-control" type="button" onClick={togglePlayback} aria-label={`${playing ? t("pause") : t("play")} ${title}`}>
           {playing ? <Pause size={18} /> : <Play size={18} />}
         </button>
       )}
+      {failed && <p className="project-video-error" role="status">{t("failed")}</p>}
     </div>
   );
 }

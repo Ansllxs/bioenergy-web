@@ -1,7 +1,8 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight, Pause, Play } from "lucide-react";
 import gsap from "gsap";
@@ -184,14 +185,15 @@ export function FeaturedCarousel({ projects }: { projects: FeaturedSlide[] }) {
   }
 
   const upcoming = (active + 1) % projects.length;
+  const t = useTranslations("carousel");
 
   return (
     <div
       ref={root}
       className={styles.carousel}
       role="region"
-      aria-roledescription="carrusel"
-      aria-label="Proyectos destacados"
+      aria-roledescription={t("role")}
+      aria-label={t("label")}
       onFocusCapture={() => holdRef.current("focus", true)}
       onBlurCapture={(event) => {
         const next = event.relatedTarget;
@@ -217,7 +219,7 @@ export function FeaturedCarousel({ projects }: { projects: FeaturedSlide[] }) {
                 <h3>{project.name}</h3>
                 <p>{project.location}</p>
                 <p className={styles.metrics}>{project.metrics.join(" · ")}</p>
-                <Link className="text-link" href={`/projects/${project.slug}`}>Ver proyecto <ArrowRight size={18} /></Link>
+                <Link className="text-link" href={`/projects/${project.slug}`}>{t("view")} <ArrowRight size={18} /></Link>
               </div>
             </article>
           );
@@ -226,7 +228,7 @@ export function FeaturedCarousel({ projects }: { projects: FeaturedSlide[] }) {
           type="button"
           className={styles.pause}
           aria-pressed={manual || motionOff}
-          aria-label={motionOff ? "Reproducción automática desactivada" : manual ? "Reproducir proyectos" : "Pausar proyectos"}
+          aria-label={motionOff ? t("autoOff") : manual ? t("play") : t("pause")}
           onClick={togglePlayback}
         >
           {manual || motionOff ? <Play size={13} /> : <Pause size={13} />}

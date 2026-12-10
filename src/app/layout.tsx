@@ -1,11 +1,26 @@
 import type { Metadata } from "next";
+import { NextIntlClientProvider } from "next-intl";
+import { getLocale, getMessages, getTranslations } from "next-intl/server";
 import "./globals.css";
 
-export const metadata: Metadata = {
-  title: { default: "Bioenergy · Soluciones de energía solar", template: "%s | Bioenergy" },
-  description: "Soluciones solares, almacenamiento y respaldo para hogares y empresas en Costa Rica.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("meta");
+  return {
+    metadataBase: new URL("https://www.bioenergysol.com"),
+    title: { default: t("homeTitle"), template: "%s | Bioenergy" },
+    description: t("homeDescription"),
+  };
+}
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
-  return <html lang="es-CR"><body>{children}</body></html>;
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  const locale = await getLocale();
+  const messages = await getMessages();
+
+  return (
+    <html lang={locale === "en" ? "en" : "es-CR"}>
+      <body>
+        <NextIntlClientProvider locale={locale} messages={messages}>{children}</NextIntlClientProvider>
+      </body>
+    </html>
+  );
 }

@@ -1,18 +1,26 @@
-import type { Metadata } from "next";
 import { ArrowRight, MessageCircle } from "lucide-react";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 import { StartProject } from "@/components/assistant/project-assistant";
 import { PublicSite } from "@/components/layout/public-site";
 import { SiteHeader } from "@/components/layout/site-header";
 import { HeroVideo } from "@/components/sections/hero-video";
 import { contact } from "@/data/bioenergy";
+import { localeOf, localizedMetadata } from "@/i18n/seo";
 import styles from "./contact.module.css";
 
-export const metadata: Metadata = {
-  title: "Contacto",
-  description: "Contactá a Bioenergy por WhatsApp o iniciá una evaluación de tu proyecto solar en Costa Rica.",
-};
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale: requested } = await params;
+  const locale = localeOf(requested);
+  const t = await getTranslations({ locale, namespace: "meta" });
+  return localizedMetadata(locale, "/contact", t("contactTitle"), t("contactDescription"));
+}
 
-export default function ContactPage() {
+export default async function ContactPage({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale: requested } = await params;
+  const locale = localeOf(requested);
+  setRequestLocale(locale);
+  const t = await getTranslations("contact");
+
   return (
     <PublicSite showAssistantLauncher={false}>
       <div className="hero-stage">
@@ -23,18 +31,18 @@ export default function ContactPage() {
         />
         <SiteHeader active="/contact" />
         <div className={`shell hero-content ${styles.content}`}>
-          <p className="eyebrow">Energía solar en Costa Rica</p>
+          <p className="eyebrow">{t("kicker")}</p>
           <h1 className="hero-title">
-            <span className="title-line">Hablemos de</span>
-            <em className="title-line">su proyecto.</em>
+            <span className="title-line">{t("line1")}</span>
+            <em className="title-line">{t("line2")}</em>
           </h1>
-          <p>Soluciones solares integrales y adaptadas a las necesidades reales de cada espacio.</p>
+          <p>{t("body")}</p>
           <div className="hero-actions">
             <a className="button button-paper" href={contact.whatsapp} target="_blank" rel="noreferrer">
               <MessageCircle size={19} aria-hidden="true" /> WhatsApp
             </a>
             <StartProject className="button button-outline">
-              Evaluar mi proyecto <ArrowRight size={17} aria-hidden="true" />
+              {t("evaluate")} <ArrowRight size={17} aria-hidden="true" />
             </StartProject>
           </div>
         </div>
