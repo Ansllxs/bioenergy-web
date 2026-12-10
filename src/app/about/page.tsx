@@ -35,14 +35,14 @@ export default function AboutPage() {
         </div>
       </section>
 
-      <section className="band" aria-labelledby="historia">
+      <section className={`band ${styles.clip}`} aria-labelledby="historia">
         <div className="shell">
           <div className={styles.story}>
-            <ScrollReveal className="section-heading">
+            <ScrollReveal className={`section-heading ${styles.fromLeft}`}>
               <p className="eyebrow">Sobre Bioenergy</p>
               <h2 id="historia">Nuestra <em>historia.</em></h2>
             </ScrollReveal>
-            <ScrollReveal className={`about-copy ${styles.storyCopy}`}>
+            <ScrollReveal className={`about-copy ${styles.storyCopy} ${styles.fromRight}`}>
               <p>Somos una empresa costarricense con más de ocho años de experiencia en energía fotovoltaica. Diseñamos, instalamos y damos seguimiento a sistemas solares en las siete provincias.</p>
               <p>Hemos trabajado con hogares, comercios, industrias, fincas e instituciones educativas. En zonas de difícil acceso, como la Escuela Alto Cohen en Talamanca, la energía solar también permite llevar infraestructura eléctrica a comunidades alejadas.</p>
             </ScrollReveal>
@@ -67,7 +67,7 @@ export default function AboutPage() {
             </ScrollReveal>
           </div>
           <div className={styles.teamPhotos}>
-            <ScrollReveal>
+            <ScrollReveal className={styles.fromLeft}>
               <figure>
                 <div className={styles.teamPhoto}>
                   <Image src="/images/about-equipo-alto-cohen.webp" alt="Integrantes de Bioenergy con camisas verdes de la empresa junto al sistema eléctrico de Alto Cohen" fill sizes="(max-width: 760px) 90vw, 54vw" />
@@ -75,7 +75,7 @@ export default function AboutPage() {
                 <figcaption>Equipo de Bioenergy en la Escuela Alto Cohen, Talamanca.</figcaption>
               </figure>
             </ScrollReveal>
-            <ScrollReveal>
+            <ScrollReveal className={styles.fromRight}>
               <figure>
                 <div className={styles.teamPhoto}>
                   <Image src="/images/about-equipo-oficial.webp" alt="Integrantes de Bioenergy con camisas azules de la empresa junto a inversores y baterías" fill sizes="(max-width: 760px) 90vw, 40vw" />
@@ -87,12 +87,12 @@ export default function AboutPage() {
         </div>
       </section>
 
-      <section className="band" aria-labelledby="especialidad">
+      <section className={`band ${styles.clip}`} aria-labelledby="especialidad">
         <div className="shell about-row">
-          <ScrollReveal className={styles.installation}>
+          <ScrollReveal className={`${styles.installation} ${styles.fromLeft}`}>
             <Image src="/images/almacenamiento.webp" alt="Baterías del sistema instalado por Bioenergy en Verdulería Don Joaquín" width={1000} height={750} sizes="(max-width: 760px) 90vw, 46vw" />
           </ScrollReveal>
-          <ScrollReveal className="section-heading">
+          <ScrollReveal className={`section-heading ${styles.fromRight}`}>
             <p className="eyebrow">Nuestra especialidad</p>
             <h2 id="especialidad">Soluciones solares <em>con almacenamiento.</em></h2>
             <div className="about-copy">
@@ -112,8 +112,8 @@ export default function AboutPage() {
           <ol className={styles.steps}>
             {work.map(({ title, description }, index) => (
               <li key={title}>
+                <span className={styles.stepNumber} aria-hidden="true">0{index + 1}</span>
                 <ScrollReveal>
-                  <span className={styles.stepNumber} aria-hidden="true">0{index + 1}</span>
                   <h3>{title}</h3>
                   <p>{description}</p>
                 </ScrollReveal>

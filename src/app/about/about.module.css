@@ -2,6 +2,10 @@
 .heroImage { position: absolute; inset: 0; z-index: -2; overflow: hidden; }
 .heroImage img { z-index: auto; }
 
+.clip, .team { overflow-x: clip; }
+.fromLeft { --reveal-x: -28px; --reveal-y: 0px; }
+.fromRight { --reveal-x: 28px; --reveal-y: 0px; }
+
 .story { display: grid; grid-template-columns: .9fr 1fr; align-items: start; gap: clamp(34px, 8vw, 115px); }
 .storyCopy { padding-left: clamp(24px, 5vw, 75px); border-left: 1px solid #959a7f; }
 .numbers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 25px; margin-top: clamp(55px, 8vw, 105px); }
@@ -18,9 +22,44 @@
 .installation img { display: block; }
 
 .process { background: #eceadf; }
-.steps { display: grid; grid-template-columns: repeat(4, 1fr); list-style: none; gap: 24px; padding: 0; margin: 38px 0 26px; }
-.steps li { padding-top: 18px; border-top: 1px solid #b4b7a5; }
-.stepNumber { color: var(--olive); display: block; margin-bottom: 12px; }
+/* The desktop track connects the centers of the first and last markers. */
+.steps {
+  --marker-size: 36px;
+  --rail: #b4b7a5;
+  --rail-progress: #667447;
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  list-style: none;
+  padding: 0;
+  margin: 38px 0 26px;
+}
+.steps li { position: relative; padding-right: 24px; }
+.steps li:last-child { padding-right: 0; }
+.stepNumber {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: var(--marker-size);
+  aspect-ratio: 1;
+  margin-bottom: 18px;
+  border: 1px solid var(--rail-progress);
+  border-radius: 50%;
+  background: #eceadf;
+  color: var(--olive);
+  font-size: .86rem;
+  font-weight: 700;
+}
+.steps::before, .steps::after {
+  content: "";
+  position: absolute;
+  inset: calc(var(--marker-size) / 2) calc(25% - var(--marker-size) / 2) auto calc(var(--marker-size) / 2);
+  height: 2px;
+  background: var(--rail);
+  pointer-events: none;
+}
+.steps::after { background: var(--rail-progress); transform-origin: left center; }
 .steps h3 { font-size: 1.25rem; line-height: 1.18; margin-bottom: 9px; }
 .steps p { line-height: 1.55; color: #454b40; }
 .projectLink { color: var(--olive); }
@@ -32,6 +71,25 @@
 .steps > :nth-child(4) { --reveal-delay: 195ms; }
 
 @media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .steps {
+      view-timeline-name: --process-rail;
+      view-timeline-axis: block;
+    }
+    .steps::after {
+      animation: trace-across linear both;
+      animation-timeline: --process-rail;
+      animation-range: entry 10% cover 45%;
+    }
+    @keyframes trace-across {
+      from { transform: scaleX(0); }
+      to { transform: scaleX(1); }
+    }
+    @keyframes trace-down {
+      from { transform: scaleY(0); }
+      to { transform: scaleY(1); }
+    }
+  }
   @supports (animation-timeline: scroll(root block)) {
     .heroImage img {
       animation: hero-drift linear both;
@@ -50,5 +108,38 @@
   .storyCopy { padding-left: 18px; }
   .numbers { gap: 14px; }
   .number dt { font-size: .88rem; }
-  .steps { grid-template-columns: repeat(2, 1fr); }
+  .fromLeft { --reveal-x: -15px; }
+  .fromRight { --reveal-x: 15px; }
+  .steps { grid-template-columns: 1fr; gap: 22px; }
+  .steps::before, .steps::after { content: none; }
+  .steps li {
+    display: grid;
+    grid-template-columns: var(--marker-size) minmax(0, 1fr);
+    align-items: start;
+    gap: 16px;
+    padding: 0;
+  }
+  .stepNumber { margin-bottom: 0; }
+  .steps li:not(:last-child)::before, .steps li:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    inset: calc(var(--marker-size) / 2) auto calc(-22px - var(--marker-size) / 2) calc(var(--marker-size) / 2);
+    width: 2px;
+    background: var(--rail);
+    pointer-events: none;
+  }
+  .steps li:not(:last-child)::after {
+    background: var(--rail-progress);
+    transform-origin: center top;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .steps li { view-timeline-name: --process-step; }
+      .steps li:not(:last-child)::after {
+        animation: trace-down linear both;
+        animation-timeline: --process-step;
+        animation-range: entry 25% cover 45%;
+      }
+    }
+  }
 }

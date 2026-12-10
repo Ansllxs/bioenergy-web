@@ -172,7 +172,7 @@ em { color: var(--olive); font-style: normal; }
 
   [data-reveal="pending"] {
     opacity: .14;
-    transform: translateY(22px);
+    transform: translate(var(--reveal-x, 0px), var(--reveal-y, 22px));
     transition-delay: 0ms;
   }
 
