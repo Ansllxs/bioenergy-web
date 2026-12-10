@@ -1,6 +1,7 @@
 import { hasLocale } from "next-intl";
 import { setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
+import { ProjectAssistant } from "@/components/assistant/project-assistant";
 import { routing } from "@/i18n/routing";
 
 export function generateStaticParams() {
@@ -11,5 +12,10 @@ export default async function LocaleLayout({ children, params }: { children: Rea
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
-  return children;
+  return (
+    <>
+      {children}
+      <ProjectAssistant />
+    </>
+  );
 }

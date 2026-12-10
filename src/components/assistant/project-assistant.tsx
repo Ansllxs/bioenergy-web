@@ -1,107 +1,533 @@
 "use client";
 
-import { useRef, useState, type FormEvent, type ReactNode } from "react";
-import { ArrowRight, MessageCircle, Sparkles, X } from "lucide-react";
-import { useTranslations } from "next-intl";
-import { contact } from "@/data/bioenergy";
+import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { ArrowRight, Sparkles, X } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
+import { allowActions, resolveAction, type AssistantActionId } from "@/components/assistant/actions";
+import { localTurn, respond, type LocalIntent } from "@/components/assistant/response-provider";
+import { Link, usePathname } from "@/i18n/navigation";
+import type { Locale } from "@/i18n/routing";
 
-type Question = {
-  label: string;
-  detail: string;
-  options?: string[];
-  placeholder?: string;
+const OPEN_EVENT = "bioenergy-assistant-open";
+
+const provinces = ["San José", "Alajuela", "Cartago", "Heredia", "Guanacaste", "Puntarenas", "Limón"] as const;
+
+const propertyIds = ["residential", "commercial", "industrial", "agricultural", "other"] as const;
+const billIds = ["under30", "mid", "high", "higher", "top", "unknown"] as const;
+const objectiveIds = ["cost", "independence", "backup", "storage", "guidance"] as const;
+const methodIds = ["whatsapp", "email"] as const;
+const steps = ["property", "location", "bill", "objective", "notes", "method", "details", "summary"] as const;
+
+type PropertyId = (typeof propertyIds)[number];
+type BillId = (typeof billIds)[number];
+type ObjectiveId = (typeof objectiveIds)[number];
+type MethodId = (typeof methodIds)[number];
+type StepId = (typeof steps)[number] | "done";
+type Mode = "welcome" | "chat" | "evaluate";
+
+type EvalAnswers = {
+  property?: PropertyId;
+  province?: string;
+  canton?: string;
+  bill?: BillId;
+  objective?: ObjectiveId;
+  notes?: string;
+  method?: MethodId;
+  name?: string;
+  contactValue?: string;
+  consent?: boolean;
 };
+
+type ChatMessage = {
+  id: number;
+  role: "user" | "assistant";
+  text: string;
+  actions?: AssistantActionId[];
+  intent?: LocalIntent;
+};
+
+function localeOf(value: string): Locale {
+  return value === "en" ? "en" : "es";
+}
+
+function emailOk(value: string) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+}
+
+function phoneOk(value: string) {
+  return value.replace(/\D/g, "").length >= 8;
+}
 
 export function ProjectAssistant({ showLauncher = true }: { showLauncher?: boolean }) {
   const t = useTranslations("assistant");
-  const questions = t.raw("questions") as Question[];
+  const pathname = usePathname() || "/";
+  const locale = localeOf(useLocale());
   const dialog = useRef<HTMLDialogElement>(null);
-  const [step, setStep] = useState(0);
-  const [answers, setAnswers] = useState<string[]>([]);
-  const [value, setValue] = useState("");
-  const question = questions[step];
-  const message = [
-    t("opener"),
-    ...questions.map(({ label }, index) => `${label} ${answers[index] ?? ""}`),
-  ].join("\n");
+  const log = useRef<HTMLDivElement>(null);
+  const launcher = useRef<HTMLButtonElement>(null);
+  const closeTimer = useRef(0);
+  const requestId = useRef(0);
+  const messageId = useRef(0);
+  const stepRef = useRef<StepId>("property");
+  const titleId = useId();
+  const [mode, setMode] = useState<Mode>("welcome");
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [draft, setDraft] = useState("");
+  const [pending, setPending] = useState(false);
+  const [step, setStep] = useState<StepId>("property");
+  const [answers, setAnswers] = useState<EvalAnswers>({});
+  const [error, setError] = useState("");
 
-  function start() {
-    dialog.current?.showModal();
+  function reduced() {
+    return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   }
 
-  function next(answer: string) {
-    if (!answer.trim()) return;
-    setAnswers((previous) => [...previous.slice(0, step), answer.trim(), ...previous.slice(step + 1)]);
-    setValue(answers[step + 1] ?? "");
-    setStep(step + 1);
+  function focusStart() {
+    window.setTimeout(() => {
+      dialog.current?.querySelector<HTMLElement>("[data-assistant-focus]")?.focus();
+    }, 40);
   }
 
-  function back() {
-    const previous = step - 1;
-    setValue(answers[previous] ?? "");
-    setStep(previous);
+  function show(next: Mode, fresh = false) {
+    if (next === "evaluate" && (fresh || step === "done")) {
+      setStep("property");
+      setAnswers({});
+      setError("");
+    }
+    setMode(next);
+    const node = dialog.current;
+    if (!node) return;
+    node.dataset.closing = "false";
+    if (!node.open) node.showModal();
+    focusStart();
   }
 
-  function submit(event: FormEvent<HTMLFormElement>) {
+  function requestClose() {
+    const node = dialog.current;
+    if (!node?.open) return;
+    window.clearTimeout(closeTimer.current);
+    if (reduced()) {
+      node.close();
+      launcher.current?.focus();
+      return;
+    }
+    node.dataset.closing = "true";
+    closeTimer.current = window.setTimeout(() => {
+      node.dataset.closing = "false";
+      node.close();
+      launcher.current?.focus();
+    }, 200);
+  }
+
+  useEffect(() => {
+    stepRef.current = step;
+  }, [step]);
+
+  useEffect(() => {
+    const onOpen = (event: Event) => {
+      const detail = (event as CustomEvent<{ mode?: Mode; fresh?: boolean }>).detail;
+      const next: Mode = detail?.mode === "evaluate" ? "evaluate" : "welcome";
+      if (next === "evaluate" && (detail?.fresh === true || stepRef.current === "done")) {
+        setStep("property");
+        setAnswers({});
+        setError("");
+      }
+      setMode(next);
+      const node = dialog.current;
+      if (!node) return;
+      node.dataset.closing = "false";
+      window.clearTimeout(closeTimer.current);
+      if (!node.open) node.showModal();
+      window.setTimeout(() => node.querySelector<HTMLElement>("[data-assistant-focus]")?.focus(), 40);
+    };
+    document.addEventListener(OPEN_EVENT, onOpen);
+    return () => {
+      document.removeEventListener(OPEN_EVENT, onOpen);
+      window.clearTimeout(closeTimer.current);
+    };
+  }, []);
+
+  useEffect(() => {
+    setMessages((current) => current.map((message) => {
+      if (message.role !== "assistant" || !message.intent) return message;
+      const turn = localTurn(message.intent, locale);
+      return { ...message, text: turn.text, actions: turn.actions };
+    }));
+  }, [locale]);
+
+  useEffect(() => {
+    const node = log.current;
+    if (!node || mode !== "chat") return;
+    node.scrollTo({ top: node.scrollHeight, behavior: reduced() ? "auto" : "smooth" });
+  }, [messages, pending, mode]);
+
+  async function send(text: string) {
+    const clean = text.trim();
+    if (!clean || pending) return;
+    const id = ++requestId.current;
+    setDraft("");
+    setMessages((current) => [...current, { id: ++messageId.current, role: "user", text: clean }]);
+    setPending(true);
+    const turn = await respond(clean, { locale });
+    if (requestId.current !== id) return;
+    setMessages((current) => [...current, {
+      id: ++messageId.current,
+      role: "assistant",
+      text: turn.text,
+      actions: allowActions(turn.actions),
+      intent: turn.intent,
+    }]);
+    setPending(false);
+  }
+
+  function submitChat(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    next(value);
+    void send(draft);
   }
+
+  function resetChat() {
+    requestId.current += 1;
+    setPending(false);
+    setDraft("");
+    setMessages([]);
+  }
+
+  const stepIndex = steps.indexOf(step as (typeof steps)[number]);
+  const suggestions = t.raw("suggestions") as string[];
+
+  function setAnswer<K extends keyof EvalAnswers>(key: K, value: EvalAnswers[K]) {
+    setAnswers((current) => ({ ...current, [key]: value }));
+    setError("");
+  }
+
+  function go(next: StepId) {
+    setError("");
+    setStep(next);
+    focusStart();
+  }
+
+  function backStep() {
+    if (step === "property" || step === "done") {
+      setMode("welcome");
+      return;
+    }
+    const index = steps.indexOf(step as (typeof steps)[number]);
+    go(steps[Math.max(0, index - 1)]);
+  }
+
+  function chooseProperty(id: PropertyId) {
+    setAnswer("property", id);
+    go("location");
+  }
+
+  function submitLocation(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!answers.province) {
+      setError(t("errors.province"));
+      return;
+    }
+    go("bill");
+  }
+
+  function chooseBill(id: BillId) {
+    setAnswer("bill", id);
+    go("objective");
+  }
+
+  function chooseObjective(id: ObjectiveId) {
+    setAnswer("objective", id);
+    go("notes");
+  }
+
+  function submitNotes(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    go("method");
+  }
+
+  function chooseMethod(id: MethodId) {
+    setAnswer("method", id);
+    go("details");
+  }
+
+  function submitDetails(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const name = answers.name?.trim() ?? "";
+    const contactValue = answers.contactValue?.trim() ?? "";
+    if (name.length < 2) {
+      setError(t("errors.name"));
+      return;
+    }
+    if (answers.method === "email" && !emailOk(contactValue)) {
+      setError(t("errors.email"));
+      return;
+    }
+    if (answers.method !== "email" && !phoneOk(contactValue)) {
+      setError(t("errors.phone"));
+      return;
+    }
+    setAnswers((current) => ({ ...current, name, contactValue }));
+    go("summary");
+  }
+
+  function confirmEvaluation() {
+    if (!answers.consent) {
+      setError(t("errors.consent"));
+      return;
+    }
+    go("done");
+  }
+
+  function renderAction(id: AssistantActionId) {
+    const action = resolveAction(id);
+    if (!action) return null;
+    const label = t(`actions.${id}`);
+    if (action.type === "internal") {
+      return <Link key={id} className="assistant-action" href={action.href} onClick={() => dialog.current?.close()}>{label}</Link>;
+    }
+    if (action.type === "external") {
+      return <a key={id} className="assistant-action" href={action.href} target="_blank" rel="noopener noreferrer">{label}</a>;
+    }
+    return <button key={id} className="assistant-action" type="button" onClick={() => show("evaluate", true)}>{label}</button>;
+  }
+
+  const summaryRows = [
+    ["property", answers.property ? t(`property.${answers.property}`) : ""],
+    ["location", [answers.province, answers.canton].filter(Boolean).join(", ")],
+    ["bill", answers.bill ? t(`bills.${answers.bill}`) : ""],
+    ["objective", answers.objective ? t(`objectives.${answers.objective}`) : ""],
+    ["notes", answers.notes?.trim() || t("noNotes")],
+    ["method", answers.method ? t(`methods.${answers.method}`) : ""],
+    ["details", [answers.name, answers.contactValue].filter(Boolean).join(" · ")],
+  ] as const;
 
   return (
     <div className="assistant">
-      {showLauncher && (
-        <button className="assistant-trigger" type="button" aria-haspopup="dialog" onClick={start}>
+      {showLauncher && pathname !== "/contact" && (
+        <button ref={launcher} className="assistant-trigger" type="button" aria-haspopup="dialog" onClick={() => show("welcome")}>
           <Sparkles size={19} /> <span>{t("launcher")}</span>
         </button>
       )}
-      <dialog ref={dialog} id="project-assistant" className="assistant-dialog" aria-labelledby="assistant-title">
+      <dialog
+        ref={dialog}
+        id="project-assistant"
+        className="assistant-dialog"
+        data-lenis-prevent=""
+        aria-labelledby={titleId}
+        onCancel={(event) => {
+          event.preventDefault();
+          requestClose();
+        }}
+        onClick={(event) => {
+          if (event.target === event.currentTarget) requestClose();
+        }}
+      >
         <div className="assistant-heading">
-          <span><Sparkles size={19} /> {t("launcher")}</span>
-          <button type="button" aria-label={t("close")} onClick={() => dialog.current?.close()}><X size={21} /></button>
+          <span id={titleId}><Sparkles size={18} /> {t("launcher")}</span>
+          <div className="assistant-heading-actions">
+            {mode !== "welcome" && <button type="button" onClick={() => setMode("welcome")}>{t("menu")}</button>}
+            <button type="button" aria-label={t("close")} onClick={requestClose}><X size={20} /></button>
+          </div>
         </div>
-        <div className="assistant-content" key={step}>
-          {question ? (
-            <>
-              <p className="eyebrow">{t("step", { current: step + 1, total: questions.length })}</p>
-              <h2 id="assistant-title">{question.label}</h2>
-              <p>{question.detail}</p>
-              {question.options ? (
-                <div className="assistant-options">
-                  {question.options.map((answer) => <button type="button" key={answer} onClick={() => next(answer)}>{answer}<ArrowRight size={17} /></button>)}
+        {mode === "welcome" && (
+          <div className="assistant-body">
+            <div className="assistant-welcome assistant-enter">
+              <h2 data-assistant-focus tabIndex={-1}>{t("greeting")}</h2>
+              <p className="assistant-note">{t("localNote")}</p>
+              <div className="assistant-options">
+                <button type="button" onClick={() => setMode("chat")}>{t("ask")}<ArrowRight size={17} /></button>
+                <button type="button" onClick={() => show("evaluate")}>{t("evaluate")}<ArrowRight size={17} /></button>
+              </div>
+            </div>
+          </div>
+        )}
+        {mode === "chat" && (
+          <>
+            <div className="assistant-body" ref={log} data-lenis-prevent="" aria-live="polite">
+              {messages.length === 0 && (
+                <div className="assistant-suggestions">
+                  <p>{t("suggestLabel")}</p>
+                  <div className="assistant-options">
+                    {suggestions.map((question) => (
+                      <button key={question} type="button" onClick={() => void send(question)}>{question}</button>
+                    ))}
+                  </div>
                 </div>
-              ) : (
-                <form onSubmit={submit}>
-                  <label className="sr-only" htmlFor="project-answer">{question.label}</label>
-                  <input
-                    id="project-answer"
-                    placeholder={question.placeholder}
-                    value={value}
-                    onChange={(event) => {
-                      event.target.setCustomValidity("");
-                      setValue(event.target.value);
-                    }}
-                    onInvalid={(event) => event.currentTarget.setCustomValidity(t("required"))}
-                    maxLength={120}
-                    required
-                  />
+              )}
+              <div className="assistant-log">
+                {messages.map((message) => (
+                  <article key={message.id} className="assistant-message" data-role={message.role}>
+                    {message.role === "assistant" && <small>{t("assistantName")}</small>}
+                    <p>{message.text}</p>
+                    {message.actions && message.actions.length > 0 && (
+                      <div className="assistant-actions">{message.actions.map(renderAction)}</div>
+                    )}
+                  </article>
+                ))}
+                {pending && (
+                  <p className="assistant-typing" role="status">
+                    <span />
+                    <span />
+                    <span />
+                    <span className="sr-only">{t("preparing")}</span>
+                  </p>
+                )}
+              </div>
+            </div>
+            <form className="assistant-composer" onSubmit={submitChat}>
+              <label className="sr-only" htmlFor="assistant-draft">{t("messageLabel")}</label>
+              <input
+                id="assistant-draft"
+                value={draft}
+                maxLength={400}
+                placeholder={t("placeholder")}
+                onChange={(event) => setDraft(event.target.value)}
+                disabled={pending}
+              />
+              <button className="button button-accent" type="submit" disabled={pending || !draft.trim()}>{t("send")}</button>
+              <p className="assistant-note">{t("localNote")}</p>
+              <button className="assistant-back" type="button" onClick={resetChat}>{t("newChat")}</button>
+            </form>
+          </>
+        )}
+        {mode === "evaluate" && (
+          <div className="assistant-body">
+            {step !== "done" && stepIndex >= 0 && (
+              <div className="assistant-progress-wrap">
+                <p className="eyebrow">{t("step", { current: stepIndex + 1, total: steps.length })}</p>
+                <div className="assistant-progress" aria-hidden="true"><span style={{ width: `${((stepIndex + 1) / steps.length) * 100}%` }} /></div>
+              </div>
+            )}
+            <div className="assistant-enter" key={step}>
+              {step === "property" && (
+                <>
+                  <h2 data-assistant-focus tabIndex={-1}>{t("questions.property")}</h2>
+                  <div className="assistant-options">
+                    {propertyIds.map((id) => (
+                      <button key={id} type="button" onClick={() => chooseProperty(id)}>{t(`property.${id}`)}<ArrowRight size={17} /></button>
+                    ))}
+                  </div>
+                </>
+              )}
+              {step === "location" && (
+                <form onSubmit={submitLocation}>
+                  <h2 data-assistant-focus tabIndex={-1}>{t("questions.location")}</h2>
+                  <label htmlFor="eval-province">{t("provinceLabel")}</label>
+                  <select id="eval-province" value={answers.province ?? ""} onChange={(event) => setAnswer("province", event.target.value)}>
+                    <option value="">{t("choose")}</option>
+                    {provinces.map((province) => <option key={province} value={province}>{province}</option>)}
+                  </select>
+                  <label htmlFor="eval-canton">{t("cantonLabel")}</label>
+                  <input id="eval-canton" value={answers.canton ?? ""} maxLength={80} onChange={(event) => setAnswer("canton", event.target.value)} />
+                  {error && <p className="assistant-error" role="alert">{error}</p>}
                   <button className="button button-accent" type="submit">{t("continue")} <ArrowRight size={17} /></button>
                 </form>
               )}
-            </>
-          ) : (
-            <>
-              <h2 id="assistant-title">{t("doneTitle")}</h2>
-              <p>{t("doneBody")}</p>
-              <a className="button button-accent" href={`${contact.whatsapp}?text=${encodeURIComponent(message)}`} target="_blank" rel="noreferrer"><MessageCircle size={18} /> {t("send")}</a>
-            </>
-          )}
-          {step > 0 && <button className="assistant-back" type="button" onClick={back}>← {t("back")}</button>}
-        </div>
+              {step === "bill" && (
+                <>
+                  <h2 data-assistant-focus tabIndex={-1}>{t("questions.bill")}</h2>
+                  <div className="assistant-options">
+                    {billIds.map((id) => (
+                      <button key={id} type="button" onClick={() => chooseBill(id)}>{t(`bills.${id}`)}<ArrowRight size={17} /></button>
+                    ))}
+                  </div>
+                </>
+              )}
+              {step === "objective" && (
+                <>
+                  <h2 data-assistant-focus tabIndex={-1}>{t("questions.objective")}</h2>
+                  <div className="assistant-options">
+                    {objectiveIds.map((id) => (
+                      <button key={id} type="button" onClick={() => chooseObjective(id)}>{t(`objectives.${id}`)}<ArrowRight size={17} /></button>
+                    ))}
+                  </div>
+                </>
+              )}
+              {step === "notes" && (
+                <form onSubmit={submitNotes}>
+                  <h2 data-assistant-focus tabIndex={-1}>{t("questions.notes")}</h2>
+                  <p>{t("notesDetail")}</p>
+                  <label className="sr-only" htmlFor="eval-notes">{t("questions.notes")}</label>
+                  <textarea id="eval-notes" value={answers.notes ?? ""} maxLength={500} onChange={(event) => setAnswer("notes", event.target.value)} />
+                  <button className="button button-accent" type="submit">{t("continue")} <ArrowRight size={17} /></button>
+                </form>
+              )}
+              {step === "method" && (
+                <>
+                  <h2 data-assistant-focus tabIndex={-1}>{t("questions.method")}</h2>
+                  <div className="assistant-options">
+                    {methodIds.map((id) => (
+                      <button key={id} type="button" onClick={() => chooseMethod(id)}>{t(`methods.${id}`)}<ArrowRight size={17} /></button>
+                    ))}
+                  </div>
+                </>
+              )}
+              {step === "details" && (
+                <form onSubmit={submitDetails}>
+                  <h2 data-assistant-focus tabIndex={-1}>{t("questions.details")}</h2>
+                  <label htmlFor="eval-name">{t("nameLabel")}</label>
+                  <input id="eval-name" value={answers.name ?? ""} maxLength={80} autoComplete="name" onChange={(event) => setAnswer("name", event.target.value)} />
+                  <label htmlFor="eval-contact">{answers.method === "email" ? t("emailLabel") : t("phoneLabel")}</label>
+                  <input
+                    id="eval-contact"
+                    value={answers.contactValue ?? ""}
+                    maxLength={120}
+                    autoComplete={answers.method === "email" ? "email" : "tel"}
+                    inputMode={answers.method === "email" ? "email" : "tel"}
+                    onChange={(event) => setAnswer("contactValue", event.target.value)}
+                  />
+                  {error && <p className="assistant-error" role="alert">{error}</p>}
+                  <button className="button button-accent" type="submit">{t("continue")} <ArrowRight size={17} /></button>
+                </form>
+              )}
+              {step === "summary" && (
+                <div>
+                  <h2 data-assistant-focus tabIndex={-1}>{t("questions.summary")}</h2>
+                  <p>{t("summaryDetail")}</p>
+                  <dl className="assistant-summary">
+                    {summaryRows.map(([key, value]) => (
+                      <div key={key}>
+                        <dt>{t(`summary.${key}`)}</dt>
+                        <dd>{value}</dd>
+                        <button type="button" onClick={() => go(key === "details" ? "details" : key === "location" ? "location" : key)}>{t("edit")}</button>
+                      </div>
+                    ))}
+                  </dl>
+                  <label className="assistant-consent">
+                    <input type="checkbox" checked={answers.consent === true} onChange={(event) => setAnswer("consent", event.target.checked)} />
+                    <span>{t("consent")}</span>
+                  </label>
+                  {error && <p className="assistant-error" role="alert">{error}</p>}
+                  <button className="button button-accent" type="button" onClick={confirmEvaluation}>{t("confirm")}</button>
+                </div>
+              )}
+              {step === "done" && (
+                <div>
+                  <h2 data-assistant-focus tabIndex={-1}>{t("doneTitle")}</h2>
+                  <p>{t("doneBody")}</p>
+                  <div className="assistant-options">
+                    <button type="button" onClick={() => setMode("welcome")}>{t("menu")}</button>
+                    <button type="button" onClick={() => show("evaluate", true)}>{t("newEvaluation")}</button>
+                  </div>
+                </div>
+              )}
+              <button className="assistant-back" type="button" onClick={backStep}>{t("back")}</button>
+            </div>
+          </div>
+        )}
       </dialog>
     </div>
   );
 }
 
 export function StartProject({ className, children }: { className: string; children: ReactNode }) {
-  return <button type="button" className={className} aria-haspopup="dialog" onClick={() => document.querySelector<HTMLDialogElement>("#project-assistant")?.showModal()}>{children}</button>;
+  return (
+    <button
+      type="button"
+      className={className}
+      aria-haspopup="dialog"
+      onClick={() => document.dispatchEvent(new CustomEvent(OPEN_EVENT, { detail: { mode: "evaluate", fresh: true } }))}
+    >
+      {children}
+    </button>
+  );
 }
