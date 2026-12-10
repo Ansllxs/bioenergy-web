@@ -187,30 +187,26 @@ export function HomeExperience({ children, className }: { children: ReactNode; c
 
         const process = element.querySelector("[data-home-process]");
         if (process) {
-          const rail = process.querySelector("[data-rail]");
-          const steps = process.querySelectorAll("[data-step]");
+          const lines = process.querySelectorAll("[data-line]");
+          const copies = process.querySelectorAll("[data-step-copy]");
           const sequence = gsap.timeline({
-            scrollTrigger: {
-              trigger: process,
-              start: "top 78%",
-              end: "bottom 55%",
-              scrub: 0.25,
-              invalidateOnRefresh: true,
-            },
+            scrollTrigger: { trigger: process, start: "top 76%", once: true },
+            onComplete: () => { if (lines.length) gsap.set(lines, { scaleX: 1 }); },
           });
-          if (rail) {
-            sequence.fromTo(rail, {
-              scaleX: () => (window.innerWidth < 760 ? 1 : 0),
-              scaleY: () => (window.innerWidth < 760 ? 0 : 1),
-            }, {
+          lines.forEach((line, index) => {
+            sequence.fromTo(line, { scaleX: 0 }, {
               scaleX: 1,
-              scaleY: 1,
-              ease: "none",
-              duration: 1,
-            }, 0);
-          }
-          steps.forEach((step, index) => {
-            sequence.from(step, { opacity: 0, y: 18, duration: 0.28, ease: "power2.out" }, 0.1 + index * 0.2);
+              duration: 0.72,
+              ease: "power2.inOut",
+            }, index * 0.14);
+          });
+          copies.forEach((copy, index) => {
+            sequence.from(copy, {
+              opacity: 0,
+              y: 16,
+              duration: 0.68,
+              ease: "power2.out",
+            }, index * 0.14 + 0.06);
           });
           const label = process.querySelector("[data-process-label]");
           if (label) {

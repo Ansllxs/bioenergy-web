@@ -109,12 +109,18 @@ export default function HomePage() {
       <section className="band band-olive" data-home-process>
         <div className="shell">
           <p className="eyebrow" data-process-label>Nuestra metodología</p>
-          <div className={styles.process}>
-            <div className={styles.rail} aria-hidden="true"><span data-rail /></div>
-            <ol className="process-grid">
-              {stages.map(([name, detail], index) => <li key={name} data-step><span>0{index + 1}</span><div><h3>{name}</h3><p>{detail}</p></div></li>)}
-            </ol>
-          </div>
+          <ol className={styles.steps}>
+            {stages.map(([name, detail], index) => (
+              <li key={name} data-step>
+                <span className={styles.mark} data-line aria-hidden="true" />
+                <div data-step-copy>
+                  <span className={styles.number}>0{index + 1}</span>
+                  <h3>{name}</h3>
+                  <p>{detail}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
         </div>
       </section>
 
