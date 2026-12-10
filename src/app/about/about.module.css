@@ -1,6 +1,7 @@
 .hero { min-height: clamp(650px, 57vw, 800px); }
 .heroImage { position: absolute; inset: 0; z-index: -2; overflow: hidden; }
 .heroImage img { z-index: auto; }
+.heroTitle .titleLine { display: block; }
 
 .clip, .team { overflow-x: clip; }
 .fromLeft { --reveal-x: calc(-1 * clamp(48px, 8vw, 126px)); --reveal-y: 16px; }
@@ -108,10 +109,41 @@
     }
   }
   @supports (animation-timeline: scroll(root block)) {
+    .heroStage { height: calc(100svh + 860px); }
+    .heroStage .hero {
+      position: sticky;
+      top: 0;
+      height: 100svh;
+      min-height: 100svh;
+    }
+    .heroTitle .titleLine {
+      animation: light-title-line both;
+      animation-timing-function: cubic-bezier(.16, .84, .28, 1);
+      animation-timeline: scroll(root block);
+      animation-range: 0px 150px;
+    }
+    .heroTitle .titleLine:nth-child(2) { animation-range: 130px 290px; }
+    .heroTitle .titleLine:nth-child(3) { animation-range: 270px 430px; }
+    .heroCopy {
+      animation: follow-down both;
+      animation-timing-function: cubic-bezier(.22, .55, .2, 1);
+      animation-timeline: scroll(root block);
+      animation-range: 400px 820px;
+    }
+    @keyframes light-title-line {
+      from { opacity: .38; text-shadow: none; }
+      72% { opacity: 1; text-shadow: 0 0 22px color-mix(in srgb, currentColor 48%, transparent); }
+      to { opacity: 1; text-shadow: 0 0 8px color-mix(in srgb, currentColor 16%, transparent); }
+    }
+    @keyframes follow-down {
+      from { transform: translateY(0); }
+      to { transform: translateY(clamp(64px, 11vh, 108px)); }
+    }
+
     .heroImage img {
       animation: hero-drift linear both;
       animation-timeline: scroll(root block);
-      animation-range: 0 670px;
+      animation-range: 0 980px;
     }
     @keyframes hero-drift {
       from { transform: scale(1); }

@@ -23,17 +23,23 @@ const work = [
 export default function AboutPage() {
   return (
     <PublicSite>
-      <section className={`hero ${styles.hero}`}>
-        <div className={styles.heroImage}>
-          <Image className="hero-media" fill src="/images/equipo-bioenergy.webp" alt="Equipo de Bioenergy junto a una instalación eléctrica" sizes="100vw" preload />
-        </div>
-        <SiteHeader active="/about" />
-        <div className="shell hero-content">
-          <p className="eyebrow">Sobre nosotros</p>
-          <h1>Ingeniería que<br />transforma<br /><em>la energía.</em></h1>
-          <p>Soluciones solares integrales adaptadas a la realidad de Costa Rica.</p>
-        </div>
-      </section>
+      <div className={styles.heroStage}>
+        <section className={`hero ${styles.hero}`}>
+          <div className={styles.heroImage}>
+            <Image className="hero-media" fill src="/images/equipo-bioenergy.webp" alt="Equipo de Bioenergy junto a una instalación eléctrica" sizes="100vw" preload />
+          </div>
+          <SiteHeader active="/about" />
+          <div className={`shell hero-content ${styles.heroCopy}`}>
+            <p className="eyebrow">Sobre nosotros</p>
+            <h1 className={styles.heroTitle}>
+              <span className={styles.titleLine}>Ingeniería que</span>{" "}
+              <span className={styles.titleLine}>transforma</span>{" "}
+              <em className={styles.titleLine}>la energía.</em>
+            </h1>
+            <p>Soluciones solares integrales adaptadas a la realidad de Costa Rica.</p>
+          </div>
+        </section>
+      </div>
 
       <section className={`band ${styles.clip}`} aria-labelledby="historia">
         <div className="shell">
