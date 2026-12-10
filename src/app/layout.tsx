@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-import { NextIntlClientProvider } from "next-intl";
-import { getLocale, getMessages, getTranslations } from "next-intl/server";
+import { getTranslations } from "next-intl/server";
 import "./globals.css";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -12,15 +11,10 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export default async function RootLayout({ children }: LayoutProps<"/">) {
-  const locale = await getLocale();
-  const messages = await getMessages();
-
+export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang={locale === "en" ? "en" : "es-CR"}>
-      <body>
-        <NextIntlClientProvider locale={locale} messages={messages}>{children}</NextIntlClientProvider>
-      </body>
+    <html lang="es-CR" suppressHydrationWarning>
+      <body>{children}</body>
     </html>
   );
 }

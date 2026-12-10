@@ -176,7 +176,10 @@ const messages = {
     greeting: "¡Hola! Soy el asistente virtual de Bioenergy. Estoy aquí para ayudarte a encontrar la solución energética adecuada para vos. ¿Cómo puedo ayudarte hoy?",
     ask: "Resolver mis dudas",
     evaluate: "Evaluar mi proyecto",
-    localNote: "Estas respuestas usan información publicada de Bioenergy. No son generadas por inteligencia artificial.",
+    privacy: "No compartas datos sensibles ni información personal en este chat.",
+    unavailable: "No pude consultar al asistente en este momento.",
+    rateLimit: "Hay demasiadas consultas en este momento. Esperá un momento e intentá de nuevo.",
+    retry: "Reintentar",
     suggestLabel: "Podés empezar con una de estas preguntas.",
     suggestions: [
       "¿Dónde puedo ver los proyectos realizados?",
@@ -260,8 +263,10 @@ const messages = {
       consent: "Confirmá que aceptás ser contactado para continuar.",
     },
     actions: {
-      projects: "Ver proyectos",
+      viewProjects: "Ver proyectos",
+      viewProject: "Ver {name}",
       about: "Sobre nosotros",
+      solutions: "Ver soluciones",
       contact: "Ir a contacto",
       whatsapp: "Abrir WhatsApp",
       evaluate: "Evaluar mi proyecto",

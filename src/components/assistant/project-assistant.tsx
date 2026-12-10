@@ -4,8 +4,8 @@ import Image from "next/image";
 import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { ArrowRight, X } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { allowActions, resolveAction, type AssistantActionId } from "@/components/assistant/actions";
-import { localTurn, respond, type LocalIntent } from "@/components/assistant/response-provider";
+import { resolveAction, type AssistantAction } from "@/components/assistant/actions";
+import { AssistantRequestError, respond, type AssistantHistoryItem } from "@/components/assistant/response-provider";
 import { Link, usePathname } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 
@@ -43,9 +43,10 @@ type ChatMessage = {
   id: number;
   role: "user" | "assistant";
   text: string;
-  actions?: AssistantActionId[];
-  intent?: LocalIntent;
+  actions?: AssistantAction[];
 };
+
+type ChatFailure = "rate_limit" | "unavailable";
 
 function localeOf(value: string): Locale {
   return value === "en" ? "en" : "es";
@@ -75,6 +76,9 @@ export function ProjectAssistant({ showLauncher = true }: { showLauncher?: boole
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [draft, setDraft] = useState("");
   const [pending, setPending] = useState(false);
+  const [chatError, setChatError] = useState<ChatFailure | null>(null);
+  const lastRequest = useRef<{ message: string; history: AssistantHistoryItem[] } | null>(null);
+  const sending = useRef(false);
   const [step, setStep] = useState<StepId>("property");
   const [answers, setAnswers] = useState<EvalAnswers>({});
   const [error, setError] = useState("");
@@ -149,36 +153,56 @@ export function ProjectAssistant({ showLauncher = true }: { showLauncher?: boole
   }, []);
 
   useEffect(() => {
-    setMessages((current) => current.map((message) => {
-      if (message.role !== "assistant" || !message.intent) return message;
-      const turn = localTurn(message.intent, locale);
-      return { ...message, text: turn.text, actions: turn.actions };
-    }));
-  }, [locale]);
-
-  useEffect(() => {
     const node = log.current;
     if (!node || mode !== "chat") return;
     node.scrollTo({ top: node.scrollHeight, behavior: reduced() ? "auto" : "smooth" });
   }, [messages, pending, mode]);
 
-  async function send(text: string) {
+  async function deliver(text: string, history: AssistantHistoryItem[], appendUser: boolean) {
     const clean = text.trim();
-    if (!clean || pending) return;
+    if (!clean || sending.current) return;
+    sending.current = true;
     const id = ++requestId.current;
+    lastRequest.current = { message: clean, history };
+    setChatError(null);
     setDraft("");
-    setMessages((current) => [...current, { id: ++messageId.current, role: "user", text: clean }]);
+    if (appendUser) {
+      setMessages((current) => {
+        const last = current[current.length - 1];
+        if (last?.role === "user" && last.text === clean) return current;
+        return [...current, { id: ++messageId.current, role: "user", text: clean }];
+      });
+    }
     setPending(true);
-    const turn = await respond(clean, { locale });
-    if (requestId.current !== id) return;
-    setMessages((current) => [...current, {
-      id: ++messageId.current,
-      role: "assistant",
-      text: turn.text,
-      actions: allowActions(turn.actions),
-      intent: turn.intent,
-    }]);
-    setPending(false);
+    try {
+      const turn = await respond(clean, { locale, history });
+      if (requestId.current !== id) return;
+      setMessages((current) => [...current, {
+        id: ++messageId.current,
+        role: "assistant",
+        text: turn.text,
+        actions: turn.actions,
+      }]);
+    } catch (error) {
+      if (requestId.current !== id) return;
+      setChatError(error instanceof AssistantRequestError ? error.reason : "unavailable");
+    } finally {
+      if (requestId.current === id) {
+        sending.current = false;
+        setPending(false);
+      }
+    }
+  }
+
+  function send(text: string) {
+    const history = messages.slice(-6).map((message) => ({ role: message.role, text: message.text }));
+    void deliver(text, history, true);
+  }
+
+  function retry() {
+    const last = lastRequest.current;
+    if (!last) return;
+    void deliver(last.message, last.history, false);
   }
 
   function submitChat(event: FormEvent<HTMLFormElement>) {
@@ -188,7 +212,9 @@ export function ProjectAssistant({ showLauncher = true }: { showLauncher?: boole
 
   function resetChat() {
     requestId.current += 1;
+    lastRequest.current = null;
     setPending(false);
+    setChatError(null);
     setDraft("");
     setMessages([]);
   }
@@ -278,17 +304,20 @@ export function ProjectAssistant({ showLauncher = true }: { showLauncher?: boole
     go("done");
   }
 
-  function renderAction(id: AssistantActionId) {
-    const action = resolveAction(id);
-    if (!action) return null;
-    const label = t(`actions.${id}`);
-    if (action.type === "internal") {
-      return <Link key={id} className="assistant-action" href={action.href} onClick={() => dialog.current?.close()}>{label}</Link>;
+  function renderAction(action: AssistantAction, index: number) {
+    const resolved = resolveAction(action);
+    if (!resolved) return null;
+    const label = resolved.label === "viewProject"
+      ? t("actions.viewProject", { name: resolved.type === "internal" ? resolved.name ?? "" : "" })
+      : t(`actions.${resolved.label}`);
+    const key = action.id === "VIEW_PROJECT" ? `${action.slug}-${index}` : `${action.id}-${index}`;
+    if (resolved.type === "internal") {
+      return <Link key={key} className="assistant-action" href={resolved.href} onClick={() => dialog.current?.close()}>{label}</Link>;
     }
-    if (action.type === "external") {
-      return <a key={id} className="assistant-action" href={action.href} target="_blank" rel="noopener noreferrer">{label}</a>;
+    if (resolved.type === "external") {
+      return <a key={key} className="assistant-action" href={resolved.href} target="_blank" rel="noopener noreferrer">{label}</a>;
     }
-    return <button key={id} className="assistant-action" type="button" onClick={() => show("evaluate", true)}>{label}</button>;
+    return <button key={key} className="assistant-action" type="button" onClick={() => show("evaluate", true)}>{label}</button>;
   }
 
   const summaryRows = [
@@ -333,7 +362,7 @@ export function ProjectAssistant({ showLauncher = true }: { showLauncher?: boole
           <div className="assistant-body">
             <div className="assistant-welcome assistant-enter">
               <h2 data-assistant-focus tabIndex={-1}>{t("greeting")}</h2>
-              <p className="assistant-note">{t("localNote")}</p>
+              <p className="assistant-note">{t("privacy")}</p>
               <div className="assistant-options">
                 <button type="button" onClick={() => setMode("chat")}>{t("ask")}<ArrowRight size={17} /></button>
                 <button type="button" onClick={() => show("evaluate")}>{t("evaluate")}<ArrowRight size={17} /></button>
@@ -379,13 +408,19 @@ export function ProjectAssistant({ showLauncher = true }: { showLauncher?: boole
               <input
                 id="assistant-draft"
                 value={draft}
-                maxLength={400}
+                maxLength={1000}
                 placeholder={t("placeholder")}
                 onChange={(event) => setDraft(event.target.value)}
                 disabled={pending}
               />
               <button className="button button-accent" type="submit" disabled={pending || !draft.trim()}>{t("send")}</button>
-              <p className="assistant-note">{t("localNote")}</p>
+              {chatError && (
+                <div className="assistant-error" role="alert">
+                  <p>{t(chatError === "rate_limit" ? "rateLimit" : "unavailable")}</p>
+                  <button className="assistant-back" type="button" onClick={retry} disabled={pending}>{t("retry")}</button>
+                </div>
+              )}
+              <p className="assistant-note">{t("privacy")}</p>
               <button className="assistant-back" type="button" onClick={resetChat}>{t("newChat")}</button>
             </form>
           </>
