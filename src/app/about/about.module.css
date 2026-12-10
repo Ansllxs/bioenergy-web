@@ -3,8 +3,8 @@
 .heroImage img { z-index: auto; }
 
 .clip, .team { overflow-x: clip; }
-.fromLeft { --reveal-x: -28px; --reveal-y: 0px; }
-.fromRight { --reveal-x: 28px; --reveal-y: 0px; }
+.fromLeft { --reveal-x: calc(-1 * clamp(48px, 8vw, 126px)); --reveal-y: 16px; }
+.fromRight { --reveal-x: clamp(48px, 8vw, 126px); --reveal-y: 16px; }
 
 .story { display: grid; grid-template-columns: .9fr 1fr; align-items: start; gap: clamp(34px, 8vw, 115px); }
 .storyCopy { padding-left: clamp(24px, 5vw, 75px); border-left: 1px solid #959a7f; }
@@ -72,6 +72,23 @@
 
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
+    :is(.fromLeft, .fromRight):global([data-reveal]) {
+      transition: none;
+      animation: slide-from-edge linear both;
+      animation-timeline: view(block);
+      animation-range: cover 0% cover 38%;
+    }
+    :is(.fromLeft, .fromRight):focus-within {
+      animation: none;
+      opacity: 1;
+      transform: none;
+    }
+    @keyframes slide-from-edge {
+      from { opacity: .05; transform: translate(var(--reveal-x), var(--reveal-y)); }
+      45% { opacity: .62; transform: translate(calc(var(--reveal-x) * .52), 8px); }
+      to { opacity: 1; transform: translate(0); }
+    }
+
     .steps {
       view-timeline-name: --process-rail;
       view-timeline-axis: block;
@@ -108,8 +125,8 @@
   .storyCopy { padding-left: 18px; }
   .numbers { gap: 14px; }
   .number dt { font-size: .88rem; }
-  .fromLeft { --reveal-x: -15px; }
-  .fromRight { --reveal-x: 15px; }
+  .fromLeft { --reveal-x: -42px; }
+  .fromRight { --reveal-x: 42px; }
   .steps { grid-template-columns: 1fr; gap: 22px; }
   .steps::before, .steps::after { content: none; }
   .steps li {
