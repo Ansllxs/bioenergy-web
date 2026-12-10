@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
-import Image from "next/image";
-import { ArrowRight, MessageCircle, Sparkles } from "lucide-react";
+import { ArrowRight, MessageCircle } from "lucide-react";
 import { StartProject } from "@/components/assistant/project-assistant";
 import { PublicSite } from "@/components/layout/public-site";
 import { SiteHeader } from "@/components/layout/site-header";
-import { contact, projects } from "@/data/bioenergy";
+import { ProjectVideo } from "@/components/projects/project-video";
+import { HeroVideo } from "@/components/sections/hero-video";
+import { contact } from "@/data/bioenergy";
+import "../projects/projects.css";
 import styles from "./contact.module.css";
 
 export const metadata: Metadata = {
@@ -13,35 +15,35 @@ export const metadata: Metadata = {
 };
 
 export default function ContactPage() {
-  const featured = projects[0];
-
   return (
-    <PublicSite>
+    <PublicSite showAssistantLauncher={false}>
       <section className={`hero ${styles.hero}`}>
-        <Image className="hero-media" src={featured.image} alt={featured.alt} fill sizes="100vw" preload />
+        <HeroVideo
+          src="/videos/projects/verduleria-don-joaquin-1.mp4"
+          poster="/images/projects/verduleria-don-joaquin-video-1.webp"
+        />
         <SiteHeader active="/contact" />
         <div className={`shell hero-content ${styles.content}`}>
-          <div className={styles.copy}>
-            <p className="eyebrow">Energía solar en Costa Rica</p>
-            <h1>Hablemos de<br /><em>su proyecto.</em></h1>
-            <p>Soluciones solares integrales y adaptadas a las necesidades reales de cada espacio.</p>
-            <div className="hero-actions">
-              <a className="button button-paper" href={contact.whatsapp} target="_blank" rel="noreferrer">
-                <MessageCircle size={19} aria-hidden="true" /> WhatsApp
-              </a>
-              <StartProject className="button button-outline">
-                <Sparkles size={19} aria-hidden="true" /> Evaluar mi proyecto <ArrowRight size={17} aria-hidden="true" />
-              </StartProject>
-            </div>
+          <p className="eyebrow">Energía solar en Costa Rica</p>
+          <h1>Hablemos de<br /><em>su proyecto.</em></h1>
+          <p>Soluciones solares integrales y adaptadas a las necesidades reales de cada espacio.</p>
+          <div className="hero-actions">
+            <a className="button button-paper" href={contact.whatsapp} target="_blank" rel="noreferrer">
+              <MessageCircle size={19} aria-hidden="true" /> WhatsApp
+            </a>
+            <StartProject className="button button-outline">
+              Evaluar mi proyecto <ArrowRight size={17} aria-hidden="true" />
+            </StartProject>
           </div>
-
-          <StartProject className={styles.assistant}>
-            <span className={styles.icon}><Sparkles size={24} aria-hidden="true" /></span>
-            <span><strong>Asistente Bioenergy</strong><span>Contanos qué necesitás para orientar tu proyecto.</span></span>
-            <ArrowRight size={20} aria-hidden="true" />
-          </StartProject>
-
-          <p className={styles.credit}>Proyecto comercial<span>{featured.name} · {featured.location}</span></p>
+        </div>
+      </section>
+      <section className={styles.film} aria-label="Video de la instalación solar en Piñera Estekey">
+        <div className={`shell ${styles.frame}`}>
+          <ProjectVideo
+            src="/videos/projects/pinera-estekey-1.mp4"
+            poster="/images/projects/pinera-estekey-video-1.webp"
+            title="video de la instalación solar en Piñera Estekey"
+          />
         </div>
       </section>
     </PublicSite>

@@ -11,7 +11,7 @@ const questions = [
   { label: "¿Qué querés resolver?", detail: "Elegí el objetivo principal.", options: ["Reducir el consumo de la red", "Tener respaldo eléctrico", "Operar sin conexión a la red"] },
 ];
 
-export function ProjectAssistant() {
+export function ProjectAssistant({ showLauncher = true }: { showLauncher?: boolean }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [step, setStep] = useState(0);
   const [answers, setAnswers] = useState<string[]>([]);
@@ -46,9 +46,11 @@ export function ProjectAssistant() {
 
   return (
     <div className="assistant">
-      <button className="assistant-trigger" type="button" aria-haspopup="dialog" onClick={start}>
-        <Sparkles size={19} /> <span>Asistente Bioenergy</span>
-      </button>
+      {showLauncher && (
+        <button className="assistant-trigger" type="button" aria-haspopup="dialog" onClick={start}>
+          <Sparkles size={19} /> <span>Asistente Bioenergy</span>
+        </button>
+      )}
       <dialog ref={dialog} id="project-assistant" className="assistant-dialog" aria-labelledby="assistant-title">
         <div className="assistant-heading">
           <span><Sparkles size={19} /> Asistente Bioenergy</span>
@@ -87,5 +89,5 @@ export function ProjectAssistant() {
 }
 
 export function StartProject({ className, children }: { className: string; children: React.ReactNode }) {
-  return <button type="button" className={className} onClick={() => document.querySelector<HTMLDialogElement>("#project-assistant")?.showModal()}>{children}</button>;
+  return <button type="button" className={className} aria-haspopup="dialog" onClick={() => document.querySelector<HTMLDialogElement>("#project-assistant")?.showModal()}>{children}</button>;
 }

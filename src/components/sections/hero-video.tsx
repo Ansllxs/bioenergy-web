@@ -3,7 +3,10 @@
 import { useEffect, useRef, useState } from "react";
 import { Pause, Play } from "lucide-react";
 
-export function HeroVideo() {
+export function HeroVideo({
+  src = "/videos/bioenergy-hero.mp4",
+  poster = "/images/hero-poster.webp",
+}: { src?: string; poster?: string }) {
   const video = useRef<HTMLVideoElement>(null);
   const [playing, setPlaying] = useState(false);
 
@@ -25,8 +28,8 @@ export function HeroVideo() {
       <video
         ref={video}
         className="hero-media"
-        src="/videos/bioenergy-hero.mp4"
-        poster="/images/hero-poster.webp"
+        src={src}
+        poster={poster}
         muted
         loop
         playsInline
