@@ -1,5 +1,6 @@
 import { AnimatedNumber } from "@/components/animations/animated-number";
 import { HomeExperience } from "@/components/animations/home-experience";
+import { StackedSection } from "@/components/animations/stacked-section";
 import Image from "next/image";
 import { ArrowRight, BatteryCharging, Droplet, MapPin, MessageCircle, Sun, Zap } from "lucide-react";
 import { setRequestLocale, getTranslations } from "next-intl/server";
@@ -57,9 +58,10 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   });
 
   return (
-    <PublicSite>
+    <PublicSite stackCover>
       <JsonLd data={serviceGraph(names, copies)} />
       <HomeExperience className={styles.root}>
+      <div className={styles.heroTrack} data-hero-track="true">
       <section className="hero home-hero">
         <HeroVideo />
         <SiteHeader active="/" />
@@ -77,7 +79,9 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           </div>
         </div>
       </section>
+      </div>
 
+      <StackedSection zIndex={1} overHero hold className={styles.stackPaper}>
       <section className={`stats ${styles.stats}`} aria-label={t("statsLabel")} data-home-stats>
         <div className="shell stats-grid">
           <div data-stat><strong><AnimatedNumber value="+200" /></strong><span>{t("projectsDone")}</span><span className={styles.rule} data-rule aria-hidden="true" /></div>
@@ -86,7 +90,9 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           <div className="coverage" data-stat><MapPin size={34} strokeWidth={1.3} /><span>{t("coverageLine1")}<br />{t("coverageLine2")}</span></div>
         </div>
       </section>
+      </StackedSection>
 
+      <StackedSection zIndex={2} cover hold>
       <section className="band band-dark" data-home-solutions>
         <div className="shell solutions-layout">
           <div className="section-heading" data-solutions-copy>
@@ -109,7 +115,9 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           </div>
         </div>
       </section>
+      </StackedSection>
 
+      <StackedSection zIndex={3} cover hold className={styles.stackPaper}>
       <section className={`band ${styles.featured}`} data-home-featured>
         <div className="shell spotlight-layout">
           <div className={`section-heading ${styles.featuredCopy}`} data-feature-copy>
@@ -121,7 +129,9 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           <FeaturedCarousel projects={featured} />
         </div>
       </section>
+      </StackedSection>
 
+      <StackedSection zIndex={4} cover hold>
       <section className="band band-olive" data-home-process>
         <div className="shell">
           <p className="eyebrow" data-process-label>{t("methodEyebrow")}</p>
@@ -139,7 +149,9 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           </ol>
         </div>
       </section>
+      </StackedSection>
 
+      <StackedSection zIndex={5} cover hold>
       <section className={styles.contact} data-home-contact aria-labelledby="contacto-home">
         <div className={styles.contactMedia} data-contact-media aria-hidden="true">
           <Image src="/images/equipo-bioenergy.webp" alt={about("heroAlt")} fill sizes="100vw" />
@@ -156,6 +168,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           </div>
         </div>
       </section>
+      </StackedSection>
       </HomeExperience>
     </PublicSite>
   );

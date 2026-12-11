@@ -44,16 +44,26 @@ export function HomeExperience({ children, className }: { children: ReactNode; c
         if (hero) cleanups.push(finishOnFocus(hero, entrance));
 
         if (hero && lines.length) {
+          const track = element.querySelector<HTMLElement>("[data-hero-track]");
+          const stacked = window.matchMedia("(min-width: 48rem)").matches && track;
           const cinematic = gsap.timeline({
-            scrollTrigger: {
-              trigger: hero,
-              start: "top top",
-              end: () => (window.innerWidth < 760 ? "+=420" : "+=720"),
-              pin: true,
-              scrub: 0.2,
-              anticipatePin: 1,
-              invalidateOnRefresh: true,
-            },
+            scrollTrigger: stacked
+              ? {
+                trigger: track,
+                start: "top top",
+                end: "bottom bottom",
+                scrub: 0.2,
+                invalidateOnRefresh: true,
+              }
+              : {
+                trigger: hero,
+                start: "top top",
+                end: "+=420",
+                pin: true,
+                scrub: 0.2,
+                anticipatePin: 1,
+                invalidateOnRefresh: true,
+              },
           });
           lines.forEach((line, index) => {
             cinematic.fromTo(line, { opacity: 0.38, "--glow": 0 }, {

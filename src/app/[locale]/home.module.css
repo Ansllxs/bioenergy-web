@@ -1,5 +1,16 @@
 .root :global(.home-hero) { overflow: hidden; }
 
+.heroTrack { position: relative; }
+.stackPaper { background: var(--paper); }
+
+@media (min-width: 48rem) and (prefers-reduced-motion: no-preference) {
+  .heroTrack :global(.home-hero) {
+    position: sticky;
+    top: 0;
+    z-index: 0;
+  }
+}
+
 .stats :global(.stats-grid) > div { position: relative; border-right-color: transparent; }
 
 .rule {

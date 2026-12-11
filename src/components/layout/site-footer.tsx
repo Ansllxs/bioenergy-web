@@ -5,12 +5,12 @@ import { contact } from "@/data/bioenergy";
 import { Link } from "@/i18n/navigation";
 import { whatsappHref } from "@/lib/whatsapp";
 
-export async function SiteFooter() {
+export async function SiteFooter({ stackCover = false }: { stackCover?: boolean }) {
   const locale = await getLocale();
   const t = await getTranslations("nav");
   const footer = await getTranslations("footer");
   return (
-    <footer className="site-footer">
+    <footer className="site-footer" data-stack-cover={stackCover ? "true" : undefined}>
       <div className="shell footer-inner">
         <Link href="/" aria-label={t("homeLabel")}><Image src="/logos/bioenergy.png" width={240} height={79} alt={t("logoAlt")} /></Link>
         <address>
