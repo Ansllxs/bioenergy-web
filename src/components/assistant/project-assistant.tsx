@@ -96,6 +96,11 @@ export function ProjectAssistant({ showLauncher = true }: { showLauncher?: boole
   const [step, setStep] = useState<StepId>("property");
   const [answers, setAnswers] = useState<EvalAnswers>({});
   const [error, setError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [honeypot, setHoneypot] = useState("");
+  const submissionKey = useRef("");
+  const submittingRef = useRef(false);
+  const honeypotRef = useRef<HTMLInputElement>(null);
 
   function reduced() {
     return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -112,6 +117,10 @@ export function ProjectAssistant({ showLauncher = true }: { showLauncher?: boole
       setStep("property");
       setAnswers({});
       setError("");
+      submissionKey.current = "";
+      submittingRef.current = false;
+      setSubmitting(false);
+      setHoneypot("");
     }
     setMode(next);
     const node = dialog.current;
@@ -150,6 +159,10 @@ export function ProjectAssistant({ showLauncher = true }: { showLauncher?: boole
         setStep("property");
         setAnswers({});
         setError("");
+        submissionKey.current = "";
+        submittingRef.current = false;
+        setSubmitting(false);
+        setHoneypot("");
       }
       setMode(next);
       const node = dialog.current;
@@ -337,12 +350,50 @@ export function ProjectAssistant({ showLauncher = true }: { showLauncher?: boole
     go("summary");
   }
 
-  function confirmEvaluation() {
+  async function confirmEvaluation() {
+    if (submittingRef.current) return;
     if (!answers.consent) {
       setError(t("errors.consent"));
       return;
     }
-    go("done");
+    const key = submissionKey.current || crypto.randomUUID();
+    submissionKey.current = key;
+    submittingRef.current = true;
+    setSubmitting(true);
+    setError("");
+    try {
+      const response = await fetch("/api/evaluation", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          locale,
+          idempotencyKey: key,
+          website: honeypotRef.current?.value ?? honeypot,
+          name: answers.name ?? "",
+          property: answers.property,
+          province: answers.province,
+          canton: answers.canton ?? "",
+          address: answers.address ?? "",
+          bill: answers.bill,
+          objective: answers.objective,
+          notes: answers.notes ?? "",
+          method: answers.method,
+          contact: answers.contactValue ?? "",
+          consent: true,
+        }),
+      });
+      if (response.ok) {
+        go("done");
+        return;
+      }
+      const body = await response.json().catch(() => null) as { error?: string } | null;
+      setError(response.status === 429 && body?.error === "rate_limit" ? t("evalRate") : t("evalError"));
+    } catch {
+      setError(t("evalError"));
+    } finally {
+      submittingRef.current = false;
+      setSubmitting(false);
+    }
   }
 
   function renderAction(action: AssistantAction, index: number) {
@@ -589,16 +640,20 @@ export function ProjectAssistant({ showLauncher = true }: { showLauncher?: boole
                       <div key={key}>
                         <dt>{t(`summary.${key}`)}</dt>
                         <dd>{value}</dd>
-                        <button type="button" onClick={() => go(key === "address" ? "location" : key)}>{t("edit")}</button>
+                        <button type="button" onClick={() => go(key === "address" ? "location" : key)} disabled={submitting}>{t("edit")}</button>
                       </div>
                     ))}
                   </dl>
                   <label className="assistant-consent">
-                    <input type="checkbox" checked={answers.consent === true} onChange={(event) => setAnswer("consent", event.target.checked)} />
+                    <input type="checkbox" checked={answers.consent === true} disabled={submitting} onChange={(event) => setAnswer("consent", event.target.checked)} />
                     <span>{t("consent")}</span>
                   </label>
+                  <label className="assistant-honeypot" aria-hidden="true">
+                    Sitio web
+                    <input ref={honeypotRef} name="website" tabIndex={-1} autoComplete="off" value={honeypot} onChange={(event) => setHoneypot(event.target.value)} />
+                  </label>
                   {error && <p className="assistant-error" role="alert">{error}</p>}
-                  <button className="button button-accent" type="button" onClick={confirmEvaluation}>{t("confirm")}</button>
+                  <button className="button button-accent" type="button" onClick={() => void confirmEvaluation()} disabled={submitting} aria-busy={submitting}>{submitting ? t("sending") : t("confirm")}</button>
                 </div>
               )}
               {step === "done" && (
@@ -611,7 +666,7 @@ export function ProjectAssistant({ showLauncher = true }: { showLauncher?: boole
                   </div>
                 </div>
               )}
-              <button className="assistant-back" type="button" onClick={backStep}>{t("back")}</button>
+              <button className="assistant-back" type="button" onClick={backStep} disabled={submitting}>{t("back")}</button>
             </div>
           </div>
         )}

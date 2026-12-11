@@ -16,7 +16,17 @@ The response is `{ text, actions }`. Actions are allowlisted: `VIEW_PROJECTS`, `
 
 ## Knowledge
 
-The server prompt is built from the published company copy and the existing project catalog. The approved corporate email is info@bioenergysol.com. Project evaluation answers, including location and personal contact details, are not sent to Gemini.
+The server prompt is built from the published company copy and the existing project catalog. The approved corporate email is info@bioenergysol.com. Project evaluation answers are emailed to that address through Resend and are not sent to Gemini.
+
+## Evaluation delivery
+
+`POST /api/evaluation` sends one confirmed evaluation. The browser never receives `RESEND_API_KEY`, `EVALUATION_RECIPIENT_EMAIL`, or `EVALUATION_FROM_EMAIL`. The recipient and sender come only from those variables. A missing or invalid value returns HTTP 503 before Resend is called.
+
+The sender display name is `Bioenergy | Evaluaciones web`. The subject is `Nueva solicitud de evaluación solar — Bioenergy`. The message is Spanish for every visitor language and includes a plain-text alternative. WhatsApp requests include a `wa.me` link built from the validated phone number. Email requests set Reply-To to the validated address. User content is escaped. The template does not add a tracking pixel.
+
+Limits are separate from the assistant counters. Empty `EVALUATION_VISITOR_HOURLY_LIMIT` and `EVALUATION_GLOBAL_DAILY_LIMIT` mean 3 submissions per visitor each hour and 50 for the whole site each day. Redis keys use the prefix `bioenergy:evaluation` in production and `bioenergy:evaluation:development` locally. They store a pseudonymous visitor identifier and whether a submission key is pending or sent. They do not store answers, addresses, or contact details. The same `ASSISTANT_RATE_LIMIT_SECRET` pseudonymizes the platform address. Production fails closed when Redis, that secret, or the platform address is missing.
+
+The page sends an idempotency key and reuses it when the visitor retries. A completed key does not send a second email. A hidden honeypot field must stay empty.
 
 ## Limits
 
@@ -40,6 +50,10 @@ Set these server environment variables for Production, and for Preview if those 
 - `UPSTASH_REDIS_REST_TOKEN`
 - `ASSISTANT_RATE_LIMIT_SECRET` (a new long random string; do not reuse a value from chat or git)
 - `ASSISTANT_GLOBAL_MINUTE_LIMIT` and `ASSISTANT_GLOBAL_DAILY_LIMIT` only when the defaults should change
+- `RESEND_API_KEY`
+- `EVALUATION_RECIPIENT_EMAIL=info@bioenergysol.com`
+- `EVALUATION_FROM_EMAIL=evaluaciones@notificaciones.bioenergysol.com`
+- `EVALUATION_VISITOR_HOURLY_LIMIT` and `EVALUATION_GLOBAL_DAILY_LIMIT` only when the defaults of 3 per visitor each hour and 50 per day should change
 
 Create the Upstash Redis database on its free tier. Do not enable Gemini billing or a paid model. Do not put the values in git. `.env.local` is ignored by the `.env*` rule; `.env.example` is the only env file that stays in the repository.
 

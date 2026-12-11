@@ -204,7 +204,7 @@ const messages = {
       {
         title: "Qué no enviar",
         body: [
-          "No envíes información personal, confidencial ni sensible.",
+          "No envíes información personal, confidencial ni sensible en la conversación del asistente.",
           "Las respuestas son informativas. No reemplazan el criterio de un ingeniero y no son una cotización, un estimado de ahorro ni un diseño de instalación.",
         ],
       },
@@ -213,7 +213,17 @@ const messages = {
         body: [
           "La conversación permanece en la memoria de la página abierta. Bioenergy no la escribe en una base de datos. Al recargar o salir de la página, se borra.",
           "El servidor usa el mensaje solo para pedir una respuesta. No guarda una copia de la conversación.",
-          "La evaluación del proyecto está separada de Gemini. Las respuestas que escribís, incluido un nombre o un contacto, quedan en el navegador. No se envían por correo y no se presentan a Bioenergy. La evaluación es una demostración. La casilla de contacto registra tu elección en esa misma pantalla temporal, y confirmarla no entrega la evaluación.",
+          "La conversación del asistente no incluye las respuestas de la evaluación del proyecto.",
+        ],
+      },
+      {
+        title: "Evaluación del proyecto",
+        body: [
+          "Si confirmás una evaluación, el sitio envía a Bioenergy tu nombre, el tipo de propiedad, la provincia, el cantón, la dirección exacta del proyecto, el recibo eléctrico aproximado, el objetivo, la información adicional que escribas, el medio de contacto que elegís y el teléfono o correo correspondiente, junto con tu aceptación para ser contactado.",
+          "La dirección exacta se solicita para evaluar las condiciones de radiación solar y el potencial de generación energética del proyecto.",
+          "Esa solicitud se transmite por correo a info@bioenergysol.com a través de Resend, desde evaluaciones@notificaciones.bioenergysol.com. Bioenergy la usa para valorar el proyecto y contactarte por el medio que elegiste.",
+          "La evaluación no se envía a Gemini. El chat del asistente y la evaluación son procesos separados.",
+          "Los contadores que evitan abusos guardan un identificador seudónimo y el estado temporal del envío. No guardan las respuestas, la dirección ni los datos de contacto. Este aviso no fija un plazo de conservación.",
         ],
       },
       {
@@ -256,7 +266,7 @@ const messages = {
     invalid: "No pude enviar ese mensaje. Revisá que tenga menos de 1000 caracteres e intentá de nuevo.",
     whatsappAlternative: "Escribir por WhatsApp",
     retry: "Reintentar",
-    evaluationDemo: "Esta evaluación es una demostración. Las respuestas quedan solo en esta ventana: no se envían a Bioenergy ni a Gemini, y no se guardan.",
+    evaluationDemo: "Al confirmar, esta solicitud se envía a Bioenergy para evaluar el proyecto y contactarte. No se envía a Gemini.",
     suggestLabel: "Podés empezar con una de estas preguntas.",
     suggestions: [
       "¿Dónde puedo ver los proyectos realizados?",
@@ -274,7 +284,10 @@ const messages = {
     back: "Volver",
     choose: "Elegí una opción",
     edit: "Editar",
-    confirm: "Confirmar en esta sesión",
+    confirm: "Enviar solicitud",
+    sending: "Enviando tu solicitud",
+    evalError: "No pudimos enviar la solicitud. Tus respuestas siguen en esta ventana. Intentá de nuevo.",
+    evalRate: "Hay demasiadas solicitudes de evaluación en este momento. Esperá un momento e intentá de nuevo, o escribinos por WhatsApp.",
     newEvaluation: "Nueva evaluación",
     noNotes: "Sin información adicional",
     provinceLabel: "Provincia",
@@ -286,9 +299,9 @@ const messages = {
     emailLabel: "Correo electrónico",
     notesDetail: "Si querés, agregá un detalle del proyecto. Este paso se puede dejar en blanco.",
     summaryDetail: "Revisá los datos. Podés corregir cualquier respuesta antes de confirmar.",
-    consent: "Acepto que Bioenergy me contacte con estos datos. En esta versión la solicitud no se envía ni se guarda.",
-    doneTitle: "Evaluación guardada solo en esta sesión",
-    doneBody: "Tus respuestas quedaron en la memoria de esta ventana. No se enviaron a Bioenergy, no se guardaron fuera del navegador y no son una recomendación técnica, un cálculo de ahorro ni un precio de instalación.",
+    consent: "Acepto que Bioenergy me contacte con estos datos para evaluar el proyecto.",
+    doneTitle: "Solicitud recibida",
+    doneBody: "¡Gracias por compartirnos la información de tu proyecto! Hemos recibido tu solicitud de evaluación. Nuestro equipo se pondrá en contacto con vos por el medio que seleccionaste.",
     questions: {
       property: "¿Para qué tipo de propiedad es el proyecto?",
       location: "¿Dónde está la propiedad?",

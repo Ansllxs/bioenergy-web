@@ -176,7 +176,18 @@ em { color: var(--olive); font-style: normal; }
 .assistant-note a { color: inherit; text-decoration: underline; text-underline-offset: .16em; }
 .assistant-notice { display: grid; gap: 8px; margin: 0; padding-left: 1.1rem; }
 .assistant-notice li { line-height: 1.45; }
-.assistant-welcome .button:disabled { opacity: .45; cursor: default; }
+.assistant-welcome .button:disabled, .assistant .button:disabled { opacity: .45; cursor: default; }
+.assistant-honeypot {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
 .assistant-error { display: grid; gap: 6px; margin: 0; color: #7a3b32; font-size: .86rem; font-weight: 700; }
 .assistant-error p { margin: 0; }
 .assistant-progress-wrap { display: grid; gap: 8px; }

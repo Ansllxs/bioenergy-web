@@ -204,7 +204,7 @@ const messages = {
       {
         title: "What not to send",
         body: [
-          "Do not submit personal, confidential, or sensitive information.",
+          "Do not submit personal, confidential, or sensitive information in the assistant conversation.",
           "Replies are informational. They do not replace professional engineering advice, and they are not a quotation, a savings estimate, or an installation design.",
         ],
       },
@@ -213,7 +213,17 @@ const messages = {
         body: [
           "The conversation stays in the memory of the open page. Bioenergy does not write it to a database. Reloading or leaving the page clears it.",
           "The server uses the message only to request a reply. It does not keep a copy of the conversation.",
-          "The project evaluation is separate from Gemini. Any answers you type, including a name or contact detail, stay in the browser. They are not emailed and they are not submitted to Bioenergy. The evaluation is a demonstration. The contact checkbox records your choice in that same temporary screen, and confirming it does not deliver the evaluation.",
+          "The assistant conversation does not include the answers from a project evaluation.",
+        ],
+      },
+      {
+        title: "Project evaluation",
+        body: [
+          "If you confirm an evaluation, the site sends Bioenergy your name, property type, province, canton, exact project address, approximate electricity bill, objective, any additional information you write, the contact method you choose, and the matching phone number or email address, together with your agreement to be contacted.",
+          "The exact address is requested in order to assess the solar radiation conditions and the energy generation potential of the project.",
+          "That request is emailed to info@bioenergysol.com through Resend, from evaluaciones@notificaciones.bioenergysol.com. Bioenergy uses it to assess the project and contact you through the method you selected.",
+          "The evaluation is not sent to Gemini. The assistant chat and the evaluation are separate processes.",
+          "The counters that limit abuse store a pseudonymous identifier and the temporary state of the submission. They do not store the answers, the address, or the contact details. This notice does not set a retention period.",
         ],
       },
       {
@@ -256,7 +266,7 @@ const messages = {
     invalid: "That message could not be sent. Keep it under 1000 characters and try again.",
     whatsappAlternative: "Write on WhatsApp",
     retry: "Try again",
-    evaluationDemo: "This evaluation is a demonstration. Answers stay in this window only. They are not sent to Bioenergy or to Gemini, and they are not stored.",
+    evaluationDemo: "When you confirm, this request is sent to Bioenergy to assess the project and contact you. It is not sent to Gemini.",
     suggestLabel: "You can start with one of these questions.",
     suggestions: [
       "Where can I see completed projects?",
@@ -274,7 +284,10 @@ const messages = {
     back: "Back",
     choose: "Choose an option",
     edit: "Edit",
-    confirm: "Confirm in this session",
+    confirm: "Send request",
+    sending: "Sending your request",
+    evalError: "We could not send the request. Your answers are still in this window. Try again.",
+    evalRate: "There are too many evaluation requests right now. Wait a moment and try again, or write to Bioenergy on WhatsApp.",
     newEvaluation: "New evaluation",
     noNotes: "No additional information",
     provinceLabel: "Province",
@@ -286,9 +299,9 @@ const messages = {
     emailLabel: "Email",
     notesDetail: "You can add a detail about the project. This step can be left blank.",
     summaryDetail: "Review the details. You can correct any answer before confirming.",
-    consent: "I agree that Bioenergy may contact me with these details. In this version the request is not sent or stored.",
-    doneTitle: "Evaluation kept only in this session",
-    doneBody: "Your answers remain in this window. They were not sent to Bioenergy, they were not stored outside the browser, and they are not a technical recommendation, a savings estimate, or an installation price.",
+    consent: "I agree that Bioenergy may contact me with these details to assess the project.",
+    doneTitle: "Request received",
+    doneBody: "Thank you for sharing your project information. We have received your evaluation request. Our team will contact you through the method you selected.",
     questions: {
       property: "What type of property is the project for?",
       location: "Where is the property located?",
