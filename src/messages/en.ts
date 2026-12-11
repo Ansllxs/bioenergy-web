@@ -350,7 +350,7 @@ const messages = {
     },
     errors: {
       province: "Choose the province to continue.",
-      canton: "Enter the canton to continue.",
+      canton: "Choose the canton to continue.",
       address: "Enter the exact project address to continue.",
       name: "Enter your name to continue.",
       phone: "Enter a valid WhatsApp number.",

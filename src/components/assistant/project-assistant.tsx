@@ -7,12 +7,11 @@ import { useLocale, useTranslations } from "next-intl";
 import { resolveAction, type AssistantAction } from "@/components/assistant/actions";
 import { AssistantRequestError, respond, type AssistantHistoryItem } from "@/components/assistant/response-provider";
 import { whatsappHref } from "@/lib/whatsapp";
+import { cantonBelongsTo, cantonsByProvince, isProvince, provinces, type Province } from "@/data/costa-rica";
 import { Link, usePathname } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 
 const OPEN_EVENT = "bioenergy-assistant-open";
-
-const provinces = ["San José", "Alajuela", "Cartago", "Heredia", "Guanacaste", "Puntarenas", "Limón"] as const;
 
 const propertyIds = ["residential", "commercial", "industrial", "agricultural", "other"] as const;
 const billIds = ["under30", "mid", "high", "higher", "top", "unknown"] as const;
@@ -29,7 +28,7 @@ type Mode = "welcome" | "notice" | "chat" | "evaluate";
 
 type EvalAnswers = {
   property?: PropertyId;
-  province?: string;
+  province?: Province;
   canton?: string;
   address?: string;
   bill?: BillId;
@@ -60,11 +59,6 @@ function emailOk(value: string) {
 
 function phoneOk(value: string) {
   return value.replace(/\D/g, "").length >= 8;
-}
-
-function placeOk(value: string) {
-  const text = value.trim();
-  return text.length >= 2 && /\p{L}/u.test(text);
 }
 
 function addressOk(value: string) {
@@ -290,15 +284,23 @@ export function ProjectAssistant({ showLauncher = true }: { showLauncher?: boole
     go("location");
   }
 
+  function chooseProvince(value: string) {
+    setAnswers((current) => ({
+      ...current,
+      province: isProvince(value) ? value : undefined,
+      canton: current.province === value ? current.canton : "",
+    }));
+    setError("");
+  }
+
   function submitLocation(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const canton = answers.canton?.trim().replace(/\s+/g, " ") ?? "";
     const address = answers.address?.trim().replace(/\s+/g, " ") ?? "";
-    if (!answers.province) {
+    if (!answers.province || !isProvince(answers.province)) {
       setError(t("errors.province"));
       return;
     }
-    if (!placeOk(canton)) {
+    if (!cantonBelongsTo(answers.province, answers.canton ?? "")) {
       setError(t("errors.canton"));
       return;
     }
@@ -306,7 +308,7 @@ export function ProjectAssistant({ showLauncher = true }: { showLauncher?: boole
       setError(t("errors.address"));
       return;
     }
-    setAnswers((current) => ({ ...current, canton, address }));
+    setAnswers((current) => ({ ...current, address }));
     go("bill");
   }
 
@@ -561,12 +563,15 @@ export function ProjectAssistant({ showLauncher = true }: { showLauncher?: boole
                 <form onSubmit={submitLocation}>
                   <h2 data-assistant-focus tabIndex={-1}>{t("questions.location")}</h2>
                   <label htmlFor="eval-province">{t("provinceLabel")}</label>
-                  <select id="eval-province" value={answers.province ?? ""} onChange={(event) => setAnswer("province", event.target.value)}>
+                  <select id="eval-province" value={answers.province ?? ""} autoComplete="address-level1" aria-required="true" onChange={(event) => chooseProvince(event.target.value)}>
                     <option value="">{t("choose")}</option>
                     {provinces.map((province) => <option key={province} value={province}>{province}</option>)}
                   </select>
                   <label htmlFor="eval-canton">{t("cantonLabel")}</label>
-                  <input id="eval-canton" value={answers.canton ?? ""} maxLength={80} autoComplete="address-level2" aria-required="true" onChange={(event) => setAnswer("canton", event.target.value)} />
+                  <select id="eval-canton" value={answers.canton ?? ""} disabled={!answers.province} autoComplete="address-level2" aria-required="true" onChange={(event) => setAnswer("canton", event.target.value)}>
+                    <option value="">{t("choose")}</option>
+                    {answers.province ? cantonsByProvince[answers.province].map((canton) => <option key={canton} value={canton}>{canton}</option>) : null}
+                  </select>
                   <label htmlFor="eval-address">{t("addressLabel")}</label>
                   <input id="eval-address" value={answers.address ?? ""} maxLength={180} autoComplete="street-address" aria-required="true" aria-describedby="eval-address-help" onChange={(event) => setAnswer("address", event.target.value)} />
                   <p className="assistant-note" id="eval-address-help">{t("addressHelp")}</p>

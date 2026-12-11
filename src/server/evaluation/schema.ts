@@ -1,4 +1,5 @@
-const provinces = ["San José", "Alajuela", "Cartago", "Heredia", "Guanacaste", "Puntarenas", "Limón"] as const;
+import { cantonBelongsTo, provinces } from "../../data/costa-rica";
+
 const properties = ["residential", "commercial", "industrial", "agricultural", "other"] as const;
 const bills = ["under30", "mid", "high", "higher", "top", "unknown"] as const;
 const objectives = ["cost", "independence", "backup", "storage", "guidance"] as const;
@@ -91,12 +92,12 @@ export function parseEvaluation(value: unknown): EvaluationSubmission | "honeypo
   if (!oneOf(methods, body.method)) return null;
 
   const name = text(body.name, 80);
-  const canton = text(body.canton, 80);
+  const canton = typeof body.canton === "string" ? body.canton.trim() : "";
   const address = text(body.address, 180);
   const notes = text(body.notes, 500);
   const contact = text(body.contact, 120);
   if (name.length < 2 || !hasLetter(name)) return null;
-  if (canton.length < 2 || !hasLetter(canton)) return null;
+  if (!cantonBelongsTo(body.province, canton)) return null;
   if (address.length < 5 || !hasLetter(address)) return null;
   if (body.method === "email" && !emailOk(contact)) return null;
   if (body.method === "whatsapp" && contact.replace(/\D/g, "").length < 8) return null;
