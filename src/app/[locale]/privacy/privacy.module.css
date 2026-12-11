@@ -1,4 +1,7 @@
 .page { padding: 140px 0 96px; display: grid; gap: 16px; min-width: 0; }
+@media (max-width: 980px) {
+  .page { padding-top: calc(env(safe-area-inset-top, 0px) + 116px); }
+}
 .page h1 { max-width: 12ch; font-size: clamp(2.6rem, 5vw, 4.4rem); letter-spacing: -.045em; line-height: .98; font-weight: 600; }
 .page h2 { margin-top: 18px; font-size: 1.15rem; letter-spacing: -.02em; overflow-wrap: break-word; }
 .page p, .page a { max-width: 68ch; line-height: 1.6; overflow-wrap: anywhere; }

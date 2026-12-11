@@ -429,7 +429,7 @@ export function ProjectAssistant({ showLauncher = true }: { showLauncher?: boole
     <div className="assistant">
       {showLauncher && pathname !== "/contact" && (
         <button ref={launcher} className="assistant-trigger" type="button" aria-haspopup="dialog" onClick={() => show("welcome")}>
-          <Image className="assistant-mark" src="/logos/bioenergy-isotipo.png" alt="" width={50} height={103} /> <span>{t("launcher")}</span>
+          <Image className="assistant-mark" src="/logos/bioenergy-isotipo.png" alt="" width={50} height={103} /> <span className="assistant-label">{t("launcher")}</span>
         </button>
       )}
       <dialog
@@ -680,13 +680,16 @@ export function ProjectAssistant({ showLauncher = true }: { showLauncher?: boole
   );
 }
 
-export function StartProject({ className, children }: { className: string; children: ReactNode }) {
+export function StartProject({ className, children, onClick }: { className: string; children: ReactNode; onClick?: () => void }) {
   return (
     <button
       type="button"
       className={className}
       aria-haspopup="dialog"
-      onClick={() => document.dispatchEvent(new CustomEvent(OPEN_EVENT, { detail: { mode: "evaluate", fresh: true } }))}
+      onClick={() => {
+        onClick?.();
+        document.dispatchEvent(new CustomEvent(OPEN_EVENT, { detail: { mode: "evaluate", fresh: true } }));
+      }}
     >
       {children}
     </button>
