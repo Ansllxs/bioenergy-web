@@ -2,32 +2,16 @@ import { Resend } from "resend";
 import { renderEvaluationMail } from "./email";
 import { claimEvaluation } from "./limits";
 import { parseEvaluation } from "./schema";
+import { originAllowed } from "../http/origin";
 
 const MAX_BODY = 8_000;
 const TIMEOUT_MS = 12_000;
-const APPROVED_ORIGINS = new Set(["https://www.bioenergysol.com", "https://bioenergysol.com"]);
 
 export type EvaluationResponse = { status: number; body: { ok: true } | { error: string } };
 
 function mailbox(value: string) {
   const email = value.trim();
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? email : "";
-}
-
-function originAllowed(request: Request) {
-  const origin = request.headers.get("origin");
-  const production = process.env.NODE_ENV === "production";
-  if (!origin) return !production;
-  if (APPROVED_ORIGINS.has(origin)) return true;
-  const hosts = [process.env.VERCEL_PROJECT_PRODUCTION_URL, process.env.VERCEL_URL];
-  if (hosts.some((host) => host && origin === `https://${host}`)) return true;
-  if (production) return false;
-  try {
-    const hostname = new URL(origin).hostname;
-    return hostname === "localhost" || hostname === "127.0.0.1";
-  } catch {
-    return false;
-  }
 }
 
 export async function handleEvaluation(request: Request): Promise<EvaluationResponse> {
